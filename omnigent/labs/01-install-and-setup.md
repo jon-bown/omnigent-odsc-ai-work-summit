@@ -1,0 +1,113 @@
+# Lab 1: Install and set up Omnigent
+
+**Goal:** Omnigent installed, connected to at least one model provider, and the web UI open.
+**Time:** ~10 minutes (do this before the workshop if you can; it involves downloads and sign-ins).
+
+## 1. Prerequisites
+
+| Tool | Why | Check |
+| --- | --- | --- |
+| `git` | worktrees (Module 1) | `git --version` |
+| `uv` | installs Omnigent (the installer offers to set it up) | `uv --version` |
+| Python 3.12+ | Omnigent's runtime (uv can provide it) | `uv python list` |
+| `tmux` | required for native harnesses (`omnigent claude`, `omnigent codex`) | `tmux -V` |
+| Node.js 22+ and `npm` | used to install harness CLIs | `node --version` |
+| Claude Code CLI | Issue 1's harness | `claude --version` |
+| Codex CLI | Issue 2's harness | `codex --version` |
+
+Install `tmux` with `brew install tmux` (macOS) or `sudo apt install tmux` (Debian/Ubuntu).
+
+Don't have Codex, or can't use it at work? That's fine. Lab 4 shows how to point Issue 2 at a harness you do have.
+
+## 2. Install Omnigent
+
+The upstream one-liner installs Omnigent and offers to install missing tools:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/omnigent-ai/omnigent/main/scripts/install_oss.sh | sh
+```
+
+If you'd rather not pipe a script to `sh`, install with uv directly:
+
+```bash
+uv tool install --python 3.12 omnigent
+```
+
+Or with Homebrew: `brew install omnigent-ai/tap/omnigent`.
+
+Check it:
+
+```bash
+omnigent --version        # e.g. omnigent 0.23.0
+omni --version            # same CLI, shorter name
+```
+
+## 3. Connect your model credentials
+
+```bash
+omnigent setup
+```
+
+This walks you through picking a provider for each harness family: a Claude or ChatGPT subscription you're already logged into, an API key, a local model, or a gateway. It picks up credentials already in your environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or a logged-in `claude`/`codex` CLI) and offers them as the default.
+
+Then confirm what Omnigent will use:
+
+```bash
+omnigent config list
+```
+
+You should see something like:
+
+```
+Credentials (by harness)
+  Claude
+    🎟️ subscription claude-subscription via claude CLI ✓ default
+  Codex
+    …
+```
+
+At least one harness needs a `✓ default` provider. You need Claude for Issues 1 and 3.
+
+## 4. Start Omnigent and open the web UI
+
+```bash
+omnigent start
+```
+
+This starts the local server and host daemon in the background, then opens the web UI at **http://127.0.0.1:6767**. Check on them any time:
+
+```bash
+omnigent server status    # Background server: running at http://127.0.0.1:6767 …
+omnigent host status      # mode=local … process=online host=online
+```
+
+Keep the web UI open in a browser tab. Every session you start in the rest of the workshop shows up there.
+
+## 5. Smoke test
+
+From the root of this repo, run the smallest agent with a one-shot prompt:
+
+```bash
+omnigent run omnigent/agents/hello.yaml -p "Reply with exactly: hello from omnigent" < /dev/null
+```
+
+```
+omnigent: Starting up…
+…
+Omnigent session: http://127.0.0.1:6767/c/7612171aaee04036914735116a3aec2a
+hello from omnigent
+```
+
+With `-p` and no interactive terminal (`< /dev/null`), `omnigent run` sends that one message, prints the reply, and exits. Open the session link and you'll find the same conversation in the web UI.
+
+## If something goes wrong
+
+| Symptom | Try |
+| --- | --- |
+| `command not found: omnigent` | Open a new shell, or add `~/.local/bin` to `PATH` |
+| No `✓ default` provider | Run `omnigent setup` again |
+| Native harness fails to start | `tmux -V`: tmux must be installed |
+| Session won't start, mentions HTTP 401 or stale hosts | `omnigent stop`, then `omnigent start` |
+| Anything else | `omnigent diagnose` prints a read-only environment snapshot |
+
+**Next:** [Lab 2: CLI tour](02-cli-tour.md)

@@ -1,0 +1,29 @@
+# A "home-grown" agent: no vendor TUI, just a YAML file.
+#
+# The claude-sdk harness runs the Claude Agent SDK headless inside Omnigent.
+# There's no terminal app to install. The prompt, tools, and limits in this
+# file ARE the agent. This is the stand-in for the in-house tool some team
+# built, and it is governed the same way as Claude Code and Codex.
+#
+# Workshop assignment: Issue 3 (money formatting).
+#
+# Run it from INSIDE the issue's worktree:
+#   cd ../shop-api-worktrees/agent-issue-3-money
+#   omnigent run <path-to>/omnigent/agents/homegrown.yaml
+
+name: homegrown-fixer
+description: An in-house issue fixer defined entirely in YAML on the Claude Agent SDK.
+
+instructions: issue-fixer.md
+
+executor:
+  harness: claude-sdk          # headless SDK harness, no extra CLI needed
+  # model: leave unset to use your default provider, or pin one you have access to
+  # Run limits (spend, tool calls) are NOT executor keys. They're policies,
+  # added in Module 3. `timeout:` / `max_iterations:` here are ignored.
+
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none

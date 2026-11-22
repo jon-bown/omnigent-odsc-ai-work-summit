@@ -15,7 +15,7 @@ The workshop covers two tools that address this:
 | Tool | What it solves |
 | --- | --- |
 | **Git worktrees** | Each agent gets its own branch *and* its own working directory, so parallel runs never collide on the same files. Worktrees have been in Git since 2015 (v2.5). They became much more useful once several agents started working on one codebase at the same time, each acting like a separate chat session off the same branch. |
-| **Omnigent** | An open-source meta-harness from Databricks that sits above the individual coding agents and keeps policies, sessions, and review in one place across every harness. |
+| **[Omnigent](https://github.com/omnigent-ai/omnigent)** | An open-source (Apache 2.0) meta-harness from Databricks that sits above the individual coding agents and keeps policies, sessions, and review in one place across every harness. |
 
 ## What you'll do
 
@@ -40,17 +40,22 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 ```
 .
 ├── README.md                  ← you are here
-└── worktrees/                 ← Module 1: Git worktrees for parallel agents
-    ├── README.md              ← the tutorial (start here)
-    ├── cheatsheet.md          ← one-page command reference
-    ├── labs/                  ← step-by-step exercises
-    └── scripts/               ← helper scripts used in the labs
+├── worktrees/                 ← Module 1: Git worktrees for parallel agents
+│   ├── README.md              ← the tutorial (start here)
+│   ├── cheatsheet.md          ← one-page command reference
+│   ├── labs/                  ← step-by-step exercises
+│   └── scripts/               ← sandbox repo + worktree helpers
+└── omnigent/                  ← Module 2: Omnigent, the CLI, and agents as code
+    ├── README.md              ← concepts: meta-harness, harness families, agent YAML
+    ├── cheatsheet.md          ← CLI and YAML reference
+    ├── agents/                ← one agent file per harness + shared instructions
+    ├── labs/                  ← install, CLI tour, first agent, agent per issue
+    └── scripts/               ← check-agent.sh (validate agent YAML offline)
 ```
 
 Coming next:
 
-- `omnigent/`: harness configs-as-code and policy examples (spend limits, concurrency caps, push approval)
-- `demo-app/`: the shared repository and the three workshop issues
+- Module 3: policies as code (spend limits, concurrency caps, approval before push), triggered live, then review and merge the PRs
 
 ## Before the workshop
 
@@ -59,22 +64,26 @@ You'll need:
 - **Git 2.38+** (`git --version`). Older versions support worktrees but lack some of the conveniences used here.
 - **Python 3** with `pytest` (the practice repo is a tiny Python project)
 - **bash** or **zsh** (macOS, Linux, or WSL on Windows)
-- At least one coding agent CLI installed and authenticated (for example Claude Code or Codex)
+- **[Omnigent](https://github.com/omnigent-ai/omnigent)** 0.23+ and **`tmux`**: see [Module 2, Lab 1](omnigent/labs/01-install-and-setup.md)
+- **Claude Code** installed and signed in; **Codex CLI** too if you can (Lab 4 has a fallback if not)
 - A GitHub account and the [`gh` CLI](https://cli.github.com/) for the PR review step
 
 Then do the quick self-check:
 
 ```bash
-git clone <this-repo-url> omnigent-odsc-ai-work-summit
+git clone https://github.com/jon-bown/omnigent-odsc-ai-work-summit.git
 cd omnigent-odsc-ai-work-summit
 ./worktrees/scripts/setup-sandbox.sh      # builds a throwaway practice repo
+./omnigent/scripts/check-agent.sh omnigent/agents/*.yaml
+omnigent run omnigent/agents/hello.yaml -p "Reply with exactly: hello from omnigent" < /dev/null
 ```
 
-If that prints a worktree list at the end, you're ready.
+If the sandbox prints a worktree list, every agent shows `✓`, and the last command prints `hello from omnigent`, you're ready.
 
 ## Start here
 
-👉 **[Module 1: Git worktrees for parallel coding agents](worktrees/README.md)**
+1. 👉 **[Module 1: Git worktrees for parallel coding agents](worktrees/README.md)**
+2. **[Module 2: Omnigent, the CLI, and agents as code](omnigent/README.md)**
 
 ---
 
