@@ -102,7 +102,7 @@ git worktree remove ../shop-api-worktrees/agent-issue-1
 git worktree prune
 ```
 
-The full list is in the **[cheatsheet](cheatsheet.md)**.
+The full list is in the **[cheatsheet](cheatsheet.md)**. For step-by-step recipes (reviewing a PR, a hotfix mid-feature, moving and repairing worktrees, auto-copying `.env`) and what each error means, see the **[field guide](guide.md)**.
 
 ## 4. A layout that scales
 
@@ -126,6 +126,8 @@ Branch naming: use a prefix like `agent/` so agent branches are easy to filter (
 
 `scripts/wt-new.sh` sets up this layout for you.
 
+> **You'll meet the other layout in Module 2.** Omnigent's `polly` orchestrator nests worktrees *inside* the repo, at `.worktrees/<task>` on branch `polly/<task>`, and hides them by adding `.worktrees/` to `.git/info/exclude`. That works, but the exclude applies to one clone only, so shared checkouts need a `.gitignore` entry. Either layout is fine. What matters is that it's consistent and predictable.
+
 ## 5. Gotchas for agent workflows
 
 | Gotcha | What happens | What to do |
@@ -137,7 +139,7 @@ Branch naming: use a prefix like `agent/` so agent branches are easy to filter (
 | **Deleting the folder by hand** | `rm -rf` leaves a stale entry; `git worktree list` marks it `prunable`. | `git worktree prune`. Better: always use `git worktree remove`. |
 | **Removing a dirty worktree** | `fatal: '…' contains modified or untracked files, use --force to delete it` | That's git protecting you. Commit or check the diff first; use `--force` only when you mean it. |
 | **Shared config** | `git config` in one worktree changes it for all of them. | For per-worktree settings, enable `git config extensions.worktreeConfig true` and then use `git config --worktree …`. |
-| **Agent wanders out of its directory** | An agent `cd`s to the main checkout "to see the whole repo" and edits there. | Start the agent *inside* the worktree and tell it to stay there. In Module 2, Omnigent enforces this with policy. |
+| **Agent wanders out of its directory** | An agent `cd`s to the main checkout "to see the whole repo" and edits there. | Start the agent *inside* the worktree and tell it to stay there. Instructions only ask; a policy can enforce it. Omnigent ships a `worktree_guard` policy that confines an agent's file writes to its worktree, and Module 3 covers policies. |
 
 ## 6. Labs
 
@@ -169,4 +171,4 @@ export PATH="$PWD/worktrees/scripts:$PATH"
 
 ---
 
-**Next:** Module 2 (coming soon) runs each of these worktrees through Omnigent, with harnesses configured as code and policies that cap spend, limit concurrency, and require approval before any push.
+**Next:** [Module 2: Omnigent, the CLI, and agents as code](../omnigent/README.md) runs each of these worktrees through Omnigent, with harnesses configured as code.

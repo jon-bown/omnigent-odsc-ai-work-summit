@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# omnigent-repo-agents hook (installed by repo-agents/scripts/install-hooks.sh)
+#
+# After every commit, start a security scan of it in the background.
+# The commit is never delayed or blocked here; the pre-push hook enforces.
+# Disable for one command:  OMNI_SECURITY_SCAN=0 git commit …
+
+[[ "${OMNI_SECURITY_SCAN:-1}" == "0" ]] && exit 0
+
+# Skip the intermediate commits of a rebase or cherry-pick sequence;
+# pre-push still scans whatever ends up being pushed.
+for state in rebase-merge rebase-apply sequencer; do
+  [[ -e "$(git rev-parse --git-path "$state")" ]] && exit 0
+done
+
+export PATH="$HOME/.local/bin:$PATH"          # GUI git clients often lack this
+command -v omnigent >/dev/null 2>&1 || exit 0
+
+# Run ONLY the pinned copy install-hooks.sh made in the shared git directory.
+# Never the checked-out branch's copy: a branch could otherwise weaken its own gate.
+scanner="$(git rev-parse --path-format=absolute --git-common-dir)/omnigent-repo-agents/scripts/scan-commit.sh"
+[[ -x "$scanner" ]] || exit 0
+
+sha="$(git rev-parse HEAD)"
+nohup "$scanner" "$sha" < /dev/null > /dev/null 2>&1 &
+echo "🔒 security-scanner: scanning ${sha:0:7} in the background (see: repo-agents/scripts/security-status.sh)" >&2
+exit 0

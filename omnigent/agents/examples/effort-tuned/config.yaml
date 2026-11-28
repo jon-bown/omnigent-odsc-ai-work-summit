@@ -1,0 +1,40 @@
+# Example: model AND reasoning effort, per agent.
+# Format: directory bundle. This folder is the agent:
+#
+#   effort-tuned/
+#   ├── config.yaml              ← this file (spec_version: 1)
+#   ├── AGENTS.md                ← instructions, picked up automatically
+#   └── agents/reviewer/
+#       └── config.yaml          ← a sub-agent with its own model and effort
+#
+# Run:  omnigent run omnigent/agents/examples/effort-tuned
+#
+# Use the bundle format when you need settings single-file agents ignore:
+# reasoning_effort, context_window, params, async.
+
+spec_version: 1
+name: effort-tuned
+description: Thinks hard on the fix, reviews cheaply.
+
+executor:
+  type: omnigent
+  model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
+  reasoning_effort: high         # claude harnesses: low | medium | high | xhigh | max
+  context_window: 200000         # optional; only for models Omnigent can't look up
+  config:
+    harness: claude-sdk          # in a bundle, the harness goes under executor.config
+
+params:                          # typed inputs the agent's tools and skills can read
+  issue_file:
+    type: string
+    description: The issue to work on.
+    default: issues/001-negative-quantity.md
+
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none                   # see omnigent/README.md §5: sandboxed agents can't commit from a git worktree
+tools:
+  agents:
+    - reviewer                   # loaded from agents/reviewer/config.yaml

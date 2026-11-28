@@ -124,7 +124,7 @@ cat > README.md <<'EOF'
 # shop-api (ODSC worktrees sandbox)
 
 A throwaway repo for practicing git worktrees with parallel coding agents.
-Open issues live in `issues/`. Run tests with `python -m pytest -q`.
+Open issues live in `issues/`. Run tests with `python3 -m pytest -q`.
 EOF
 
 cat > .gitignore <<'EOF'

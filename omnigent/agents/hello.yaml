@@ -1,0 +1,13 @@
+# The smallest useful Omnigent agent: a name, a prompt, and a harness.
+# Run it:   omnigent run omnigent/agents/hello.yaml
+name: hello
+description: A tiny agent for checking that Omnigent and your model credentials work.
+
+prompt: |
+  You are a concise assistant for an ODSC AI for Work Summit workshop.
+  Answer in one or two sentences.
+
+executor:
+  harness: claude-sdk   # Claude Agent SDK, run headless inside Omnigent
+  # model: omitted on purpose, so Omnigent uses the default provider you
+  # picked in `omnigent setup` (see `omnigent config list`).

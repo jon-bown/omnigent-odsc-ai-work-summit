@@ -1,0 +1,44 @@
+# Example: a different model (or harness) for each role.
+# Format: single-file agent with an inline sub-agent.
+#
+# The lead does the work on a strong model; it can hand a diff to a
+# reviewer sub-agent that runs on a smaller, cheaper model. Each sub-agent
+# names its own harness and model.
+#
+# Run:  omnigent run omnigent/agents/examples/model-per-role.yaml
+#       then ask: "Review the last commit with the reviewer."
+#
+# In a single-file agent the sub-agent's `reasoning_effort` is ignored too.
+# The bundle version of this pattern is examples/effort-tuned/.
+
+name: model-per-role
+description: Lead on a strong model, reviewer on a small one.
+
+prompt: |
+  You fix small issues. Before you finish, send your diff to the `reviewer`
+  agent and address anything it flags.
+
+executor:
+  harness: claude-sdk
+  model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
+
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none                   # see omnigent/README.md §5: sandboxed agents can't commit from a git worktree
+tools:
+  reviewer:
+    type: agent
+    description: Reviews a diff for correctness and missing tests.
+    prompt: |
+      You review diffs. Report correctness bugs and missing tests only.
+      Don't edit files.
+    executor:
+      harness: claude-sdk
+      model: claude-haiku-5-5    # smaller, cheaper model for review (or any model `omnigent setup` offered)
+      # Cross-vendor review instead, if you have Codex set up:
+      # harness: codex
+      # model: <a model your Codex provider offers>
+    os_env: inherit              # same working directory as the lead
+    max_sessions: 2              # at most 2 reviewer sessions at once

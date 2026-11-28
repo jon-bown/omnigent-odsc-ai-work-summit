@@ -1,0 +1,45 @@
+# Example: pin a model, choose credentials, and trim tool groups.
+# Format: single-file agent.
+#
+# Run:       omnigent run omnigent/agents/examples/model-pinned.yaml
+# Override:  omnigent run omnigent/agents/examples/model-pinned.yaml --model claude-sonnet-5-5
+#
+# Reasoning effort is NOT set here on purpose: single-file agents ignore
+# `reasoning_effort` (Omnigent 0.23). See examples/effort-tuned/ for that.
+
+name: model-pinned
+description: A quick, cheap explainer pinned to a small model.
+
+prompt: |
+  You explain code to new contributors. Read before you answer, keep answers
+  short, and don't change any files.
+
+executor:
+  harness: claude-sdk
+  model: claude-haiku-5-5        # pin a model (tested ID; unset = your default provider's model)
+
+  # Credentials. Leave `auth` out to use the default provider from
+  # `omnigent setup`. Otherwise pick ONE of these:
+  #
+  # auth:                        # a provider by name from ~/.omnigent/config.yaml
+  #   type: provider             #   (names are listed by `omnigent config list`)
+  #   name: claude-subscription
+  #
+  # auth:                        # an API key from your environment
+  #   type: api_key              #   (expanded when you run it; never commit a real key)
+  #   api_key: ${ANTHROPIC_API_KEY}
+  #
+  # auth:                        # a Databricks workspace profile (~/.databrickscfg)
+  #   type: databricks
+  #   profile: DEFAULT
+
+os_env:                          # file and shell access in the directory you launch from
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none                   # see omnigent/README.md §5: sandboxed agents can't commit from a git worktree
+timers: false                    # don't expose timer tools
+tool_groups:                     # framework tool groups default to true; turn off what this agent doesn't need
+  browser: false
+  scheduled_tasks: false
+  memory: false

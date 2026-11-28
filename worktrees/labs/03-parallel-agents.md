@@ -3,12 +3,12 @@
 **Goal:** run a different coding agent in each worktree at the same time, then review and merge their work.
 **Time:** about 15 minutes, mostly waiting on agents
 
-> This lab runs agents by hand, one terminal each. That's deliberate: you'll feel the pain points (no shared spend view, no concurrency limit, nothing stopping a push) that Omnigent addresses in Module 2.
+> This lab runs agents by hand, one terminal each. That's deliberate: you'll feel the pain points (no shared spend view, no concurrency limit, nothing stopping a push) that Omnigent addresses in Modules 2 and 3.
 
 ## Prerequisites
 
 - The three worktrees from [Lab 2](02-worktree-per-issue.md)
-- Python 3 with pytest (`python -m pip install pytest`) so agents can run the sandbox tests
+- Python 3 with pytest (`python3 -m pip install pytest`) so agents can run the sandbox tests
 - At least one coding agent CLI. If you only have one, run it three times; the isolation lesson is the same.
 
 ## Step 1: One terminal per worktree
@@ -31,7 +31,7 @@ Paste this, changing the issue number:
 You are working in a git worktree dedicated to one issue.
 Read issues/001-negative-quantity.md and implement it.
 Stay inside the current directory. Do not switch branches, do not use git stash,
-and do not push. Run `python -m pytest -q` until it passes, then commit
+and do not push. Run `python3 -m pytest -q` until it passes, then commit
 with a message that references the issue.
 ```
 
@@ -40,7 +40,7 @@ Each guardrail in that prompt maps to a gotcha:
 - **"Stay inside the current directory"**: agents sometimes wander to the main checkout.
 - **"Do not switch branches"**: git would refuse anyway, but agents waste turns on it.
 - **"Do not use git stash"**: the stash is shared across all worktrees.
-- **"Do not push"**: in this lab, the *only* thing enforcing this is the agent's good behavior. Remember that for Module 2.
+- **"Do not push"**: in this lab, the *only* thing enforcing this is the agent's good behavior. Remember that for Module 3, where a policy enforces it.
 
 ## Step 3: Watch them work
 
@@ -65,7 +65,7 @@ git diff main...agent/issue-1-negative-qty
 Or run the branch's tests in place without disturbing anything:
 
 ```bash
-(cd ../shop-api-worktrees/agent-issue-1-negative-qty && python -m pytest -q)
+(cd ../shop-api-worktrees/agent-issue-1-negative-qty && python3 -m pytest -q)
 ```
 
 ## Step 5: Merge, and handle the conflict
@@ -101,6 +101,6 @@ Collect answers from the room before moving on:
 2. What stopped any of the agents from running `git push --force`?
 3. If ten people on your team did this every day with three different agents, where would the audit trail live?
 
-These are the questions Module 2 answers with Omnigent.
+Module 2 answers the first and third with Omnigent sessions and usage. Module 3 answers the second with policies.
 
 **Next:** [Lab 4: Break it on purpose](04-gotchas.md)

@@ -1,0 +1,25 @@
+# OpenAI Codex, run through Omnigent.
+#
+# Same instructions and the same os_env as claude-code.yaml. Only the
+# executor block changes: that is the point of configuring agents as code.
+#
+# Workshop assignment: Issue 2 (discount codes).
+#
+# Run it from INSIDE the issue's worktree:
+#   cd ../shop-api-worktrees/agent-issue-2-discounts
+#   omnigent run <path-to>/omnigent/agents/codex.yaml
+
+name: codex-fixer
+description: Fixes one issue in its own git worktree using Codex.
+
+instructions: issue-fixer.md
+
+executor:
+  harness: codex-native        # Codex TUI (needs the `codex` CLI, `codex login`, and tmux)
+  # model: leave unset to use your Codex default, or pin one, e.g. gpt-5.5
+
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none

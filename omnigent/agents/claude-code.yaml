@@ -1,0 +1,27 @@
+# Claude Code, run through Omnigent.
+#
+# The "native" harness launches the real Claude Code TUI in a terminal that
+# Omnigent manages, and mirrors the conversation into the Omnigent session
+# (CLI, web UI, history, usage). Claude Code keeps its own tools, settings,
+# and approval prompts.
+#
+# Workshop assignment: Issue 1 (negative quantities).
+#
+# Run it from INSIDE the issue's worktree, so `cwd: .` is that worktree:
+#   cd ../shop-api-worktrees/agent-issue-1-negative-qty
+#   omnigent run <path-to>/omnigent/agents/claude-code.yaml
+
+name: claude-code-fixer
+description: Fixes one issue in its own git worktree using Claude Code.
+
+instructions: issue-fixer.md   # resolved relative to this file
+
+executor:
+  harness: claude-native       # Claude Code TUI (needs the `claude` CLI and tmux)
+  # model: leave unset to use the default Claude provider from `omnigent setup`
+
+os_env:
+  type: caller_process         # run as you, on this machine
+  cwd: .                       # the directory you launched from = the worktree
+  sandbox:
+    type: none                 # see "Why sandbox: none?" in omnigent/README.md

@@ -1,0 +1,31 @@
+# Example: Codex with a pinned reasoning effort.
+# Format: directory bundle.
+#
+# Codex accepts a wider effort range than Claude:
+#   codex-native: none | minimal | low | medium | high | xhigh | max | ultra
+#   codex (SDK):  none | minimal | low | medium | high | xhigh
+#
+# Run:  omnigent run omnigent/agents/examples/codex-effort
+# Needs the `codex` CLI, `codex login`, and tmux.
+
+spec_version: 1
+name: codex-effort
+description: Codex at high reasoning effort.
+
+prompt: |
+  You fix one small issue in the current git worktree. Read first, keep the
+  change small, add tests, commit with a message starting `Issue N:`, and
+  never push.
+
+executor:
+  type: omnigent
+  reasoning_effort: high
+  # model: <a model your Codex provider offers>; unset = your Codex default
+  config:
+    harness: codex-native
+
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none                   # see omnigent/README.md §5: sandboxed agents can't commit from a git worktree

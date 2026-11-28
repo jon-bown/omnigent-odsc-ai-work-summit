@@ -47,6 +47,8 @@ git config --worktree core.hooksPath .hooks-agent    # applies to current worktr
 - **Not shared:** working files, index, `HEAD`, ignored files (`.env`, `node_modules/`).
 - Keep the main checkout on `main`. Do your work and run agents in the worktrees.
 
+Recipes, setup tips, and troubleshooting: **[the field guide](guide.md)**.
+
 ## Workshop helpers (`worktrees/scripts/`)
 
 ```bash

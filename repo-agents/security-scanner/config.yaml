@@ -1,0 +1,49 @@
+# security-scanner: a fast check of ONE commit's diff for newly introduced
+# vulnerabilities. Runs automatically after every commit (post-commit hook,
+# in the background) and is enforced before every push (pre-push hook).
+#
+# Install the hooks:   repo-agents/scripts/install-hooks.sh
+# Scan by hand:        repo-agents/scripts/scan-commit.sh <commit>
+# See results:         repo-agents/scripts/security-status.sh
+#
+# Design choices:
+# - Small, fast model at medium effort: it runs on every commit.
+# - NO os_env: the agent gets no file or shell tools at all. The wrapper puts
+#   the diff in the message. A diff is untrusted input; an agent with no tools
+#   can't be talked into running anything by text hidden in a commit.
+# - A tight spend cap per scan.
+
+spec_version: 1
+name: security-scanner
+description: Fast per-commit scan of a diff for newly introduced vulnerabilities. Diff in, verdict out; no tools.
+
+executor:
+  type: omnigent
+  model: claude-haiku-5-5
+  reasoning_effort: medium
+  config:
+    harness: claude-sdk
+
+# No os_env on purpose (see above).
+
+async: false               # no background-work tools
+timers: false
+tool_groups:
+  browser: false
+  scheduled_tasks: false
+  comments: false
+  policies: false
+  agent_discovery: false
+  journal: false
+  projects: false
+  user_inbox: false
+  memory: false
+
+guardrails:
+  policies:
+    budget:
+      type: function
+      function:
+        path: omnigent.policies.builtins.cost.cost_budget
+        arguments:
+          max_cost_usd: 0.15

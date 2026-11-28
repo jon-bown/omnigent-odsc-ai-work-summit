@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# omnigent-repo-agents hook (installed by repo-agents/scripts/install-hooks.sh)
+#
+# Before a push, make sure every commit being pushed has a security scan
+# (scanning any that don't), then BLOCK the push if any commit is high or
+# critical.
+#
+#   Bypass once:            OMNI_SECURITY_SCAN=0 git push …   (or git push --no-verify)
+#   Also block on unknown:  OMNI_SECURITY_STRICT=1 git push …
+
+[[ "${OMNI_SECURITY_SCAN:-1}" == "0" ]] && exit 0
+export PATH="$HOME/.local/bin:$PATH"
+
+# Run ONLY the pinned copy install-hooks.sh made in the shared git directory.
+# Never the checked-out branch's copy: a branch could otherwise weaken its own gate.
+scanner="$(git rev-parse --path-format=absolute --git-common-dir)/omnigent-repo-agents/scripts/scan-commit.sh"
+if [[ ! -x "$scanner" ]] || ! command -v omnigent >/dev/null 2>&1; then
+  echo "⚠️  security-scanner unavailable (omnigent missing, or re-run repo-agents/scripts/install-hooks.sh); push not checked." >&2
+  [[ "${OMNI_SECURITY_STRICT:-0}" == "1" ]] && { echo "⛔ OMNI_SECURITY_STRICT=1: push blocked." >&2; exit 1; }
+  exit 0
+fi
+
+remote="$1"
+store="$(git rev-parse --path-format=absolute --git-common-dir)/omnigent-security"
+blocked=(); unknown=()
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ "$local_sha" =~ ^0+$ ]] && continue                     # deleting a remote branch
+  if [[ "$remote_sha" =~ ^0+$ ]]; then
+    commits="$(git rev-list "$local_sha" --not --remotes="$remote")"   # new branch
+  else
+    commits="$(git rev-list "$remote_sha..$local_sha")"
+  fi
+  [[ -z "$commits" ]] && continue
+  echo "🔒 security-scanner: checking $(wc -l <<<"$commits" | tr -d ' ') commit(s) for $remote_ref" >&2
+  for c in $commits; do
+    line="$("$scanner" --wait "$c" < /dev/null)" || line="${c:0:7} unknown"
+    echo "   $line" >&2
+    case "$(cat "$store/$c.verdict" 2>/dev/null || echo unknown)" in
+      high|critical) blocked+=("$c") ;;
+      none|low|medium) ;;
+      *) unknown+=("$c") ;;
+    esac
+  done
+done
+
+if (( ${#blocked[@]} )); then
+  echo >&2
+  echo "⛔ Push blocked: high or critical findings in ${#blocked[@]} commit(s)." >&2
+  for c in "${blocked[@]}"; do
+    echo "--- ${c:0:7}: $store/$c.md" >&2
+    sed -n '/^FINDINGS:/,/^SUMMARY:/p' "$store/$c.md" >&2
+  done
+  echo >&2
+  echo "Rewrite or drop the flagged commit (git commit --amend, git rebase -i). A fix in a" >&2
+  echo "later commit isn't enough: the flagged commit is still pushed, and a pushed secret" >&2
+  echo "is leaked even if a later commit removes it. Rotate any exposed credential." >&2
+  echo "If a later commit already fixes a code issue, or it's a false positive, bypass once:" >&2
+  echo "  OMNI_SECURITY_SCAN=0 git push …" >&2
+  exit 1
+fi
+
+if (( ${#unknown[@]} )); then
+  echo "⚠️  ${#unknown[@]} commit(s) could not be scanned (verdict unknown)." >&2
+  [[ "${OMNI_SECURITY_STRICT:-0}" == "1" ]] && { echo "⛔ OMNI_SECURITY_STRICT=1: push blocked." >&2; exit 1; }
+fi
+exit 0
