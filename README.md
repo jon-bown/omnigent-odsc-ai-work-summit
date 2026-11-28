@@ -43,6 +43,7 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 ├── worktrees/                 ← Module 1: Git worktrees for parallel agents
 │   ├── README.md              ← the tutorial (start here)
 │   ├── cheatsheet.md          ← one-page command reference
+│   ├── guide.md               ← field guide: recipes, per-worktree setup, troubleshooting
 │   ├── labs/                  ← step-by-step exercises
 │   └── scripts/               ← sandbox repo + worktree helpers
 └── omnigent/                  ← Module 2: Omnigent, the CLI, and agents as code

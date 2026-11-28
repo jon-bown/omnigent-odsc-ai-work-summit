@@ -102,7 +102,7 @@ git worktree remove ../shop-api-worktrees/agent-issue-1
 git worktree prune
 ```
 
-The full list is in the **[cheatsheet](cheatsheet.md)**.
+The full list is in the **[cheatsheet](cheatsheet.md)**. For step-by-step recipes (reviewing a PR, a hotfix mid-feature, moving and repairing worktrees, auto-copying `.env`) and what each error means, see the **[field guide](guide.md)**.
 
 ## 4. A layout that scales
 
