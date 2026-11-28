@@ -15,12 +15,8 @@
 
 set -euo pipefail
 
-OMNI_BIN="$(command -v omnigent || true)"
-if [[ -z "$OMNI_BIN" ]]; then
-  echo "error: omnigent is not on PATH. See omnigent/labs/01-install-and-setup.md" >&2
-  exit 2
-fi
-OMNI_PY="$(head -1 "$(realpath "$OMNI_BIN")" | sed 's/^#!//')"
+# The Python interpreter Omnigent is installed in (uv tool, pipx, Homebrew, venv).
+OMNI_PY="$("$(dirname "${BASH_SOURCE[0]}")/omni-python.sh")"
 EXAMPLES="$("$OMNI_PY" -I -c 'import importlib.resources as r; print(r.files("omnigent") / "resources" / "examples")')"
 
 if [[ "${1:-}" == "--list" || $# -eq 0 ]]; then

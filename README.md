@@ -54,7 +54,7 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 │   ├── agents/                ← one agent file per harness + shared instructions
 │   │   └── examples/          ← pinned models, per-role models, reasoning effort, side-by-side agents
 │   ├── labs/                  ← install, CLI tour, first agent, agent per issue, polly & debby
-│   └── scripts/               ← check-agent.sh (validate agents), copy-bundled-agent.sh (customize polly/debby)
+│   └── scripts/               ← check-agent.sh (validate agents), copy-bundled-agent.sh (customize polly/debby), omni-python.sh
 └── repo-agents/               ← agents that maintain THIS repo
     ├── pr-reviewer/           ← reviews PRs against the workshop's conventions (different model + prompt)
     ├── security-scanner/      ← scans every commit for new vulnerabilities; blocks risky pushes

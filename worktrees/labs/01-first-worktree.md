@@ -22,8 +22,10 @@ git worktree list
 ```
 
 ```
-/Users/you/odsc-worktrees-sandbox/shop-api  37c7856 [main]
+~/odsc-worktrees-sandbox/shop-api  37c7856 [main]
 ```
+
+Git prints the full path: your own home directory where this shows `~` (for example `/Users/<you>` on macOS or `/home/<you>` on Linux and WSL). Your commit hash will differ too. The same goes for every sample output in these labs.
 
 Every repo starts with exactly one worktree, the "main worktree," which is the folder you cloned into.
 

@@ -64,6 +64,8 @@ cd ~/odsc-worktrees-sandbox/shop-api
 omni polly
 ```
 
+> `setup-sandbox.sh --force` **deletes and rebuilds** `~/odsc-worktrees-sandbox`, including any worktrees and branches you still have there from an earlier lab. It only ever touches that one folder.
+
 Give her issues 1 and 3. They touch different files, so they can run in parallel:
 
 > Fix issues/001-negative-quantity.md and issues/003-money-formatting.md in parallel, one worktree and one implementer each. This repo has no git remote: each implementer commits on its own branch and must not push or open a PR. Get each diff reviewed by a different vendor than the one that wrote it if one is available; if not, say so. Finish with a short summary: branch per issue, test result, and who reviewed it.
@@ -100,7 +102,7 @@ git status --short                        # empty: main is untouched
 cat .git/info/exclude | tail -2           # .worktrees/ and .polly/: hidden from git status, this clone only
 cat .polly/registry.json                  # one entry per task: worktree, branch, implementer, tests, review
 wt-status.sh                              # Module 1's helper works on her worktrees too
-for w in .worktrees/*/; do (cd "$w" && echo "$w" && python3 -m pytest -q | tail -1); done
+for w in .worktrees/*/; do [ -d "$w" ] && (cd "$w" && echo "$w" && python3 -m pytest -q | tail -1); done
 git log --format='%h %s%n%(trailers:only)' -1 polly/001-negative-quantity
 omnigent usage --limit 3                  # our run: $0.86 for the whole session
 ```
@@ -120,7 +122,7 @@ Compare her layout with Module 1's:
 Clean up when you're done looking:
 
 ```bash
-for w in .worktrees/*/; do git worktree remove --force "$w"; done
+for w in .worktrees/*/; do [ -d "$w" ] && git worktree remove --force "$w"; done
 git branch -D polly/001-negative-quantity polly/003-money-formatting
 rm -r .polly
 ```
@@ -158,14 +160,16 @@ Try changing it:
 
 ## 4. Copy polly and gate her pushes
 
-Polly's bundled guardrails **don't ask before `git push` or `gh pr merge`** (`blast_radius` has `gate_pushes: false`). On a repo with a remote, her workers push and open PRs on their own. Make a copy that asks first:
+Polly's bundled guardrails **don't ask before `git push` or `gh pr merge`** (`blast_radius` has `gate_pushes: false`). On a repo with a remote, her workers push and open PRs on their own. Make a copy that asks first.
+
+> This step changes the policy decision, and below you'll confirm the decision changed. We haven't yet seen the approval prompt appear in a live polly session, so until Module 3 shows it, keep using the remote-less sandbox and don't rely on this gate for a real repository.
 
 ```bash
 copy-bundled-agent.sh polly ~/odsc-agents/polly-gated
 cd ~/odsc-agents/polly-gated
 
 # 1. Ask before every push or merge: polly AND each worker set this.
-grep -rl 'gate_pushes: false' . | xargs perl -pi -e 's/^(\s+)gate_pushes: false$/$1gate_pushes: true/'
+find . -name config.yaml -exec perl -pi -e 's/^(\s+)gate_pushes: false$/$1gate_pushes: true/' {} +
 
 # 2. Smaller waves: at most 2 workers dispatched per turn (default 6).
 perl -pi -e 's/max_dispatches_per_turn: 6/max_dispatches_per_turn: 2/' config.yaml
@@ -193,10 +197,10 @@ omnigent run ~/odsc-agents/polly-gated
 
 ### Check the gate without starting a session
 
-`blast_radius` is an ordinary Python function in Omnigent, so you can ask it directly what it would decide for the commands a worker might run. This uses the Python that Omnigent is installed in, the same lookup `check-agent.sh` uses:
+`blast_radius` is an ordinary Python function in Omnigent, so you can ask it directly what it would decide for the commands a worker might run. [`omni-python.sh`](../scripts/omni-python.sh) finds the Python that Omnigent is installed in, which is usually not the `python3` on your `PATH`:
 
 ```bash
-OMNI_PY="$(head -1 "$(realpath "$(command -v omnigent)")" | sed 's/^#!//')"
+OMNI_PY="$(omni-python.sh)"
 "$OMNI_PY" -I - <<'EOF'
 from omnigent.policies.builtins.orchestration import blast_radius
 cmds = ["git push origin polly/001-negative-quantity", "gh pr merge 3 --squash",
@@ -219,8 +223,6 @@ python3 -m pytest -q                             ALLOW              ALLOW
 ```
 
 Your edit turned the two outward-facing actions, pushing and merging, from **ALLOW** into **ASK**. Force-push is denied either way, and local work is never slowed down. In Omnigent's policy model an ASK parks the action until you approve it. We verified the decision above, but we haven't watched the approval prompt appear in a live polly session. That, plus spend caps and a cap on concurrent agents, is Module 3.
-
-> `realpath` comes with macOS 13 and later and with Linux. On older macOS, replace `$(realpath "$(command -v omnigent)")` with the full path to the `omnigent` script.
 
 ## Discuss
 

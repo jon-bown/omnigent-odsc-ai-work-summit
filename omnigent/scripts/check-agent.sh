@@ -22,14 +22,8 @@ if [[ $# -eq 0 ]]; then
   exit 2
 fi
 
-# Find the Python interpreter that has Omnigent installed (uv tool or pipx),
-# by reading the shebang of the `omnigent` entry point.
-OMNI_BIN="$(command -v omnigent || true)"
-if [[ -z "$OMNI_BIN" ]]; then
-  echo "error: omnigent is not on PATH. See omnigent/labs/01-install-and-setup.md" >&2
-  exit 2
-fi
-OMNI_PY="$(head -1 "$(realpath "$OMNI_BIN")" | sed 's/^#!//')"
+# The Python interpreter Omnigent is installed in (uv tool, pipx, Homebrew, venv).
+OMNI_PY="$("$(dirname "${BASH_SOURCE[0]}")/omni-python.sh")"
 
 exec "$OMNI_PY" -I - "$@" <<'PY'
 import sys

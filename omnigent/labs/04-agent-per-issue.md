@@ -31,6 +31,8 @@ wt-new.sh agent/issue-3-money
 wt-status.sh
 ```
 
+> `setup-sandbox.sh --force` **deletes and rebuilds** `~/odsc-worktrees-sandbox`, including any worktrees and branches you still have there from an earlier lab. It only ever touches that one folder.
+
 ## 2. Validate the three agents
 
 ```bash

@@ -54,8 +54,10 @@ check-agent.sh ~/odsc-agents/explainer.yaml
 ```
 
 ```
-✓ /Users/you/odsc-agents/explainer.yaml  name=repo-explainer  harness=claude-sdk  model=default provider  policies=none
+✓ ~/odsc-agents/explainer.yaml  [file] name=repo-explainer  harness=claude-sdk  model=default  effort=default  policies=none
 ```
+
+The path is printed in full, with your own home directory where this shows `~`.
 
 `check-agent.sh` uses Omnigent's own loader, so a file that passes will parse when you run it. It doesn't start a session or spend anything.
 
@@ -73,7 +75,7 @@ The last two are why `check-agent.sh` exists. A config that looks safe but silen
 
 ## 5. Run it
 
-From inside the sandbox repo:
+From inside the sandbox repo. If you don't have one (you skipped Lab 2, or cleaned up), build it first: `setup-sandbox.sh --force`.
 
 ```bash
 cd ~/odsc-worktrees-sandbox/shop-api

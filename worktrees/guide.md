@@ -73,7 +73,7 @@ wtcd() {
 ```
 $ wtcd discount
 $ pwd
-/Users/you/code/shop-api-worktrees/feat-discount-codes
+~/code/shop-api-worktrees/feat-discount-codes      # printed with your full home directory
 ```
 
 ---
@@ -229,10 +229,11 @@ A new worktree has your tracked files and nothing else. Plan for the rest.
 
 ### Copy `.env` and friends automatically
 
-A `post-checkout` hook runs on `git worktree add`, with the previous HEAD set to all zeros, so it can tell a brand-new worktree from an ordinary `git switch`:
+A `post-checkout` hook runs on `git worktree add`, with the previous HEAD set to all zeros, so it can tell a brand-new worktree from an ordinary `git switch`. Hooks are shared by every worktree, so you install it once. This works from the main checkout or any worktree, and refuses to overwrite a hook you already have:
 
 ```bash
-cat > .git/hooks/post-checkout <<'EOF'
+hook="$(git rev-parse --path-format=absolute --git-path hooks)/post-checkout"
+[ -e "$hook" ] && echo "A post-checkout hook already exists at $hook. Add the block below to it instead." && false || cat > "$hook" <<'EOF'
 #!/usr/bin/env bash
 # $1 = previous HEAD: all zeros when `git worktree add` creates a new worktree
 if [[ "$1" =~ ^0+$ ]]; then
@@ -243,7 +244,7 @@ if [[ "$1" =~ ^0+$ ]]; then
 fi
 exit 0
 EOF
-chmod +x .git/hooks/post-checkout
+[ -f "$hook" ] && chmod +x "$hook"
 ```
 
 ```

@@ -212,7 +212,7 @@ $ omnigent/scripts/check-agent.sh omnigent/agents/*.yaml omnigent/agents/example
 Omnigent can wrap an agent in an OS sandbox (`darwin_seatbelt` on macOS, `bubblewrap` on Linux) that limits writes to `write_paths`. It's natural to want "this agent can only write inside its worktree." Two things get in the way today:
 
 - **A worktree's git data lives outside the worktree.** Its index and new objects are written under the *main* checkout's `.git/` (`shop-api/.git/worktrees/<name>/`). `write_paths` can't point there, since it only accepts paths inside the workspace. So a sandboxed agent can edit files but can't `git add` or `git commit`.
-- **On macOS, sandboxed `claude-sdk` failed to start in our testing** (Omnigent 0.23.0), with `EPERM: operation not permitted, open '/tmp/claude-501'`: the Claude CLI's temp directory isn't granted.
+- **On macOS, sandboxed `claude-sdk` failed to start in our testing** (Omnigent 0.23.0), with `EPERM: operation not permitted, open '/tmp/claude-<uid>'` (your numeric user id, from `id -u`): the Claude CLI's temp directory isn't granted.
 
 So the workshop agents use `sandbox: type: none`, the same choice Omnigent's own `polly` makes for its coding sub-agents that work in worktrees. The layers that do the work here are:
 

@@ -12,6 +12,8 @@ cd ~/odsc-worktrees-sandbox/shop-api
 wt-new.sh agent/issue-1-negative-qty
 ```
 
+> `setup-sandbox.sh --force` **deletes and rebuilds** `~/odsc-worktrees-sandbox`, including any worktrees and branches you still have there from an earlier lab. It only ever touches that one folder.
+
 ## 1. Launch a harness through Omnigent
 
 Go into the worktree and start Claude Code through Omnigent:

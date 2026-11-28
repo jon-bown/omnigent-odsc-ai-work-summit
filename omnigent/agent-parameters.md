@@ -91,7 +91,7 @@ executor:
 ```
 
 - **Unset** uses the default provider you picked in `omnigent setup`. That's the most portable choice for a workshop file that many people will run.
-- **Pinned** uses exactly this model, which matters for cost and reproducibility. The model must belong to the harness's family: Claude models for `claude-*`, OpenAI models for `codex*`.
+- **Pinned** uses exactly this model, which matters for cost and reproducibility. The model must belong to the harness's family: Claude models for `claude-*`, OpenAI models for `codex*`. The IDs in this repo (`claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`) are the ones we tested with. If your provider doesn't offer one, use any model `omnigent setup` offered you; the examples work the same way.
 - **Per run**, without editing the file: `omnigent run agent.yaml --model claude-sonnet-5-5`.
 - **Mid-session** (SDK harnesses, in Omnigent's REPL): `/model`. Native TUIs have their own model switch.
 
