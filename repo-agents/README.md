@@ -58,24 +58,30 @@ It also ran the trusted link and agent checkers, confirmed that the PR's copy of
 
 A second run on the same commit (3 minutes, $0.52) flagged the same first two blocking issues but not the third. **Model reviews vary from run to run.** Treat a review as a strong second pair of eyes, not a proof that nothing else is wrong. The human merge decision stays.
 
-### Making it faster
+### Speed, and what security cost
 
-The first version took 2½–3 minutes. The session timeline showed where the time went. The agent made **about 20 tool calls, one after another**, and each one cost a full model round-trip (2–20s):
-- About 10s was lost at the start on a disabled `Bash` tool and a file read that's blocked outside the worktree.
-- About six calls re-ran checks that a script can run for free.
+**Version 1 (a shell, the agent ran its own checks)** took 2½–3 minutes. The session timeline showed why: about **20 tool calls, one after another**, each a full model round-trip (2–20s).
+- About 10s was lost at the start on a disabled `Bash` tool and a file read blocked outside the worktree.
+- About six calls re-ran checks a script can run for free.
 - 44s went on writing the final review.
 
-So the wrapper now runs the checks itself, passes everything in the first message, and tells the agent which tools work and to batch its reads. The prompt caps it at about 10 tool calls and keeps each suggestion to two or three sentences.
+**Version 2 (a shell, the wrapper runs the checks)** passed everything in the first message and got it down to about a minute.
 
-Measured on the same PR (#2 at `b24b870`):
+**Version 3, today (no tools)** closes the prompt-injection hole: with a shell, a PR could talk the reviewer into running commands as you. The wrapper now also passes the full text of every modified file, so the agent reads the whole PR in one go instead of picking a few files to open. That's slower and costs more:
 
-| Version | Time | Cost | Tool calls | Found |
-| --- | --- | --- | --- | --- |
-| before: agent runs its own checks, `high` | 143–177s | $0.44–0.52 | ~20 | (earlier commit: 3 blocking) |
-| **now, `high` (default)** | **72s** | **$0.34** | 4 | no blocking issues; 7 suggestions |
-| now, `--effort medium` | 52s | $0.12 | 3 | no blocking issues; 6 suggestions |
+| Version | Commit reviewed | Time | Cost | Tool calls | Found |
+| --- | --- | --- | --- | --- | --- |
+| 1: shell, agent runs checks, `high` | `516146f` | 143–177s | $0.44–0.52 | ~20 | 2–3 blocking (real) |
+| 2: shell, wrapper runs checks, `high` | `b24b870` | 72s | $0.34 | 4 | 7 suggestions |
+| 2: same, `--effort medium` | `b24b870` | 52s | $0.12 | 3 | 6 suggestions |
+| **3: no tools, `high` (default)** | `122b3be` | **304s** | **$0.77** | **0** | **1 blocking (real)**, 8 suggestions |
+| 3: no tools, `--effort medium` | `cb2dc75` | 142s | $0.50 | 0 | the same blocking bug, 6 suggestions |
 
-Both new runs confirmed that the three earlier blocking issues were fixed. Most of the speedup came from the wrapper, not the effort level. `medium` is about ⅓ of the cost, and its suggestions were as useful but **different**: only 2 of its 6 overlapped with the `high` run's 7. We only have evidence that `high` catches *blocking* issues, so it stays the default. Use `--effort medium` for a quick pass while you work, and the default before you merge.
+The commits differ, so this isn't a perfectly controlled comparison, but the PR was about the same size throughout (a ~215 KB diff).
+
+- **Both version 3 runs found a real bug** that I'd added while fixing an earlier suggestion. The worktrees guide's hook recipe overwrote an existing hook, and my own test had missed it.
+- **`high` stays the default** for reviews before a merge. Use `--effort medium` for a quicker pass while you work: about half the time, and in this run it caught the same blocking issue.
+- **Linux note:** the message goes to Omnigent as a single `-p` argument. macOS allows up to 1 MB, but Linux caps a single argument at 128 KiB, so a PR this size would fail there with "Argument list too long". We haven't run it on Linux. Use macOS for large PRs until this is addressed.
 
 ### Comments on the PR
 
