@@ -285,7 +285,7 @@ Both are ordinary [bundles](agent-parameters.md#pick-a-format-first-the-one-surp
 | [Lab 4: One agent per issue](labs/04-agent-per-issue.md) | Running the three workshop agents in their worktrees and reviewing them in one place |
 | [Lab 5: Many agents, one problem](labs/05-multi-agent.md) | Running polly and debby, building a side-by-side agent, and copying polly to gate pushes |
 
-The one-page reference is in the **[cheatsheet](cheatsheet.md)**.
+The one-page reference is in the **[cheatsheet](cheatsheet.md)**. Every command and flag in the CLI, grouped by task, is in the **[command guide](command-guide.md)**.
 
 ---
 

@@ -1,6 +1,6 @@
 # Omnigent cheatsheet
 
-*ODSC AI for Work Summit: Module 2 quick reference (Omnigent 0.23).*
+*ODSC AI for Work Summit: Module 2 quick reference (Omnigent 0.23). Every command and flag: [command guide](command-guide.md).*
 
 ## Two names, one CLI
 

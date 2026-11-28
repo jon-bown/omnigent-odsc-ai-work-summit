@@ -49,6 +49,7 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 └── omnigent/                  ← Module 2: Omnigent, the CLI, and agents as code
     ├── README.md              ← concepts: meta-harness, harness families, agent YAML
     ├── agent-parameters.md    ← model, reasoning effort, auth, sub-agents, …
+    ├── command-guide.md       ← every CLI command and flag, grouped by task
     ├── cheatsheet.md          ← CLI and YAML reference
     ├── agents/                ← one agent file per harness + shared instructions
     │   └── examples/          ← pinned models, per-role models, reasoning effort, side-by-side agents
