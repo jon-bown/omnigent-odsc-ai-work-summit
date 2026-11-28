@@ -3,10 +3,10 @@
 **Goal:** Use Claude Code *through* Omnigent inside a worktree, then find, resume, export, and cost that session from the CLI.
 **Time:** ~10 minutes.
 
-You'll reuse the Module 1 sandbox. If you don't have one, or want a fresh one:
+Start from a fresh sandbox. Module 1's labs merge and clean up their branches, so its sandbox won't have the worktree this lab needs. Run this **from the repo root**:
 
 ```bash
-export PATH="$PWD/worktrees/scripts:$PWD/omnigent/scripts:$PATH"   # from the repo root
+export PATH="$PWD/worktrees/scripts:$PWD/omnigent/scripts:$PATH"
 setup-sandbox.sh --force
 cd ~/odsc-worktrees-sandbox/shop-api
 wt-new.sh agent/issue-1-negative-qty
@@ -17,7 +17,7 @@ wt-new.sh agent/issue-1-negative-qty
 Go into the worktree and start Claude Code through Omnigent:
 
 ```bash
-cd ../shop-api-worktrees/agent-issue-1-negative-qty
+cd ~/odsc-worktrees-sandbox/shop-api-worktrees/agent-issue-1-negative-qty
 omnigent claude
 ```
 

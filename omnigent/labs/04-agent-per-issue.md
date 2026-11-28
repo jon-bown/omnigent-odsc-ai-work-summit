@@ -13,11 +13,15 @@ This is Module 1's [Lab 3](../../worktrees/labs/03-parallel-agents.md) again, bu
 
 ## 1. Fresh sandbox, three worktrees
 
-From the repo root:
+You'll use three terminals in step 3, and a new terminal doesn't inherit variables from this one. So write the settings to a small file once, **from the repo root**, with the absolute paths filled in:
 
 ```bash
-export PATH="$PWD/worktrees/scripts:$PWD/omnigent/scripts:$PATH"
+cat > ~/odsc-env.sh <<EOF
+export PATH="$PWD/worktrees/scripts:$PWD/omnigent/scripts:\$PATH"
 export AGENTS="$PWD/omnigent/agents"
+EOF
+source ~/odsc-env.sh
+echo "$AGENTS"                 # should print …/omnigent/agents inside your clone
 
 setup-sandbox.sh --force
 cd ~/odsc-worktrees-sandbox/shop-api
@@ -50,7 +54,13 @@ Copy `issue-fixer.md` along with it, because `instructions:` is resolved relativ
 
 ## 3. Start one agent per worktree
 
-Open **three terminals**. In each one, run the export lines from step 1 again (or open them as tabs in the same shell session), then:
+Open **three terminals** (new windows or tabs). In **each** one, load the settings first. `~/odsc-env.sh` holds absolute paths, so this works from any directory:
+
+```bash
+source ~/odsc-env.sh
+```
+
+Then:
 
 **Terminal 1: Claude Code → Issue 1**
 

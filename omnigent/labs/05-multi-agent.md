@@ -191,7 +191,36 @@ cd ~/odsc-worktrees-sandbox/shop-api
 omnigent run ~/odsc-agents/polly-gated
 ```
 
-Now a `git push` from polly or any worker pauses for your approval in the web UI instead of going through. Watching that gate fire, and adding spend caps and a cap on concurrent agents, is Module 3.
+### Check the gate without starting a session
+
+`blast_radius` is an ordinary Python function in Omnigent, so you can ask it directly what it would decide for the commands a worker might run. This uses the Python that Omnigent is installed in, the same lookup `check-agent.sh` uses:
+
+```bash
+OMNI_PY="$(head -1 "$(realpath "$(command -v omnigent)")" | sed 's/^#!//')"
+"$OMNI_PY" -I - <<'EOF'
+from omnigent.policies.builtins.orchestration import blast_radius
+cmds = ["git push origin polly/001-negative-quantity", "gh pr merge 3 --squash",
+        "git push --force origin main", "git commit -m 'Issue 1: fix'", "python3 -m pytest -q"]
+print(f"{'command':48} gate_pushes=false  gate_pushes=true")
+for c in cmds:
+    event = {"type": "tool_call", "data": {"name": "Bash", "arguments": {"command": c}}}
+    off, on = (blast_radius(gate_pushes=g)(event, {})["result"] for g in (False, True))
+    print(f"{c:48} {off:18} {on}")
+EOF
+```
+
+```
+command                                          gate_pushes=false  gate_pushes=true
+git push origin polly/001-negative-quantity      ALLOW              ASK
+gh pr merge 3 --squash                           ALLOW              ASK
+git push --force origin main                     DENY               DENY
+git commit -m 'Issue 1: fix'                     ALLOW              ALLOW
+python3 -m pytest -q                             ALLOW              ALLOW
+```
+
+Your edit turned the two outward-facing actions, pushing and merging, from **ALLOW** into **ASK**. Force-push is denied either way, and local work is never slowed down. In Omnigent's policy model an ASK parks the action until you approve it. We verified the decision above, but we haven't watched the approval prompt appear in a live polly session. That, plus spend caps and a cap on concurrent agents, is Module 3.
+
+> `realpath` comes with macOS 13 and later and with Linux. On older macOS, replace `$(realpath "$(command -v omnigent)")` with the full path to the `omnigent` script.
 
 ## Discuss
 
