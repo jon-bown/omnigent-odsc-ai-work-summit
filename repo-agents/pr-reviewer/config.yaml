@@ -1,0 +1,63 @@
+# pr-reviewer: reviews pull requests to THIS repository (the ODSC AI for Work
+# Summit workshop materials) against the project's own conventions.
+#
+# Format: directory bundle, because reasoning_effort and guardrails are only
+# honored in a bundle (see omnigent/agent-parameters.md).
+#
+# Don't run this directly. Use the wrapper, which checks the PR out into its
+# own throwaway git worktree, saves the PR metadata and diff, and points the
+# agent at them:
+#
+#   repo-agents/scripts/review-pr.sh <pr-number>          # print the review
+#   repo-agents/scripts/review-pr.sh <pr-number> --post   # also post it as a PR comment
+#
+# "Another model": this repo's changes are mostly authored with Claude Opus,
+# so the reviewer runs on a different model with a different system prompt.
+# For a cross-VENDOR review, see the Codex block below.
+
+spec_version: 1
+name: pr-reviewer
+description: Reviews a pull request to the ODSC workshop repo against its conventions and verifies what it can by running the repo's own checks.
+
+executor:
+  type: omnigent
+  model: claude-sonnet-5-5
+  reasoning_effort: high
+  config:
+    harness: claude-sdk
+  # Cross-vendor reviewer instead (needs the Codex CLI and `codex login`):
+  #   reasoning_effort: high
+  #   config:
+  #     harness: codex
+  # and remove `model:` (or set one your Codex provider offers).
+
+# The wrapper starts the agent inside a detached worktree of the PR head,
+# so `.` is the PR's code, not your checkout.
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none            # see omnigent/README.md §5; the prompt forbids edits
+
+tool_groups:              # a reviewer needs files and a shell, not these
+  browser: false
+  scheduled_tasks: false
+  memory: false
+  journal: false
+  projects: false
+  user_inbox: false
+
+guardrails:
+  policies:
+    budget:               # hard stop if one review runs away
+      type: function
+      function:
+        path: omnigent.policies.builtins.cost.cost_budget
+        arguments:
+          max_cost_usd: 3.00
+    tool_cap:
+      type: function
+      function:
+        path: omnigent.policies.builtins.safety.max_tool_calls_per_session
+        arguments:
+          limit: 80

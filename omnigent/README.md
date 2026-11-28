@@ -274,6 +274,7 @@ Both are ordinary [bundles](agent-parameters.md#pick-a-format-first-the-one-surp
 | **Fan-out and review**: split the work, one worker per task, independent review | `omni polly` | the three workshop agents, run by hand (Lab 4) | Parallel independent changes |
 | **Side by side**: same question, several answerers, compare | `omni debby` | [`second-opinion/`](agents/examples/second-opinion/) | Design decisions, reviews, "is this right?" |
 | **Lead and reviewer**: one does, one checks | — | [`effort-tuned/`](agents/examples/effort-tuned/), [`model-per-role.yaml`](agents/examples/model-per-role.yaml) | Spending effort where mistakes are expensive |
+| **Gatekeepers**: an agent wired into your workflow | — | [`repo-agents/`](../repo-agents/README.md): a PR reviewer, and a security scanner on every commit through git hooks | Review and security checks that run without anyone remembering to ask |
 
 ## 7. Labs
 
