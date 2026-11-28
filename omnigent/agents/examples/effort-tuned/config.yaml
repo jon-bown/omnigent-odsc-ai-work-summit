@@ -18,7 +18,7 @@ description: Thinks hard on the fix, reviews cheaply.
 
 executor:
   type: omnigent
-  model: claude-sonnet-5-5
+  model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
   reasoning_effort: high         # claude harnesses: low | medium | high | xhigh | max
   context_window: 200000         # optional; only for models Omnigent can't look up
   config:

@@ -20,7 +20,7 @@ prompt: |
 
 executor:
   harness: claude-sdk
-  model: claude-sonnet-5-5
+  model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
 
 os_env:
   type: caller_process
@@ -37,7 +37,7 @@ tools:
       Don't edit files.
     executor:
       harness: claude-sdk
-      model: claude-haiku-5-5    # smaller, cheaper model for review
+      model: claude-haiku-5-5    # smaller, cheaper model for review (or any model `omnigent setup` offered)
       # Cross-vendor review instead, if you have Codex set up:
       # harness: codex
       # model: <a model your Codex provider offers>

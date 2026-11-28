@@ -22,7 +22,7 @@ description: Asks two differently-configured agents the same question and compar
 
 executor:
   type: omnigent
-  model: claude-sonnet-5-5
+  model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
   reasoning_effort: medium
   config:
     harness: claude-sdk

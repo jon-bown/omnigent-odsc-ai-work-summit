@@ -10,7 +10,7 @@ prompt: |
 
 executor:
   type: omnigent
-  model: claude-haiku-5-5
+  model: claude-haiku-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
   reasoning_effort: low
   config:
     harness: claude-sdk

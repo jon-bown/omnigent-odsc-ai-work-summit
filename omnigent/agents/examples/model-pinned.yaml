@@ -16,7 +16,7 @@ prompt: |
 
 executor:
   harness: claude-sdk
-  model: claude-haiku-5-5        # pin a model; unset = your default provider's model
+  model: claude-haiku-5-5        # pin a model (tested ID; unset = your default provider's model)
 
   # Credentials. Leave `auth` out to use the default provider from
   # `omnigent setup`. Otherwise pick ONE of these:
