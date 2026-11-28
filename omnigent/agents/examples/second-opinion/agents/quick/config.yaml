@@ -1,0 +1,26 @@
+spec_version: 1
+name: quick
+description: Answers on a small model at low effort, for a fast, cheap second view.
+
+prompt: |
+  Answer the question you're given on its own merits, briefly. If it's about
+  the code in the current directory, glance at the relevant files first.
+  Don't edit files.
+
+executor:
+  type: omnigent
+  model: claude-haiku-5-5
+  reasoning_effort: low
+  config:
+    harness: claude-sdk
+  # Cross-vendor instead (needs the Codex CLI and `codex login`):
+  #   reasoning_effort: low      # codex accepts none | minimal | low | medium | high | xhigh
+  #   config:
+  #     harness: codex
+  # and remove `model:` (or set one your Codex provider offers).
+
+os_env:                          # a folder sub-agent declares its own (`inherit` only works inline)
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none

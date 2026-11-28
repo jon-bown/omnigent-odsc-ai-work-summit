@@ -42,6 +42,8 @@ omnigent --version        # e.g. omnigent 0.23.0
 omni --version            # same CLI, shorter name
 ```
 
+> **`omnigent` and `omni` are the same CLI.** The install puts both names on your `PATH`, and every command in this workshop works with either: `omni setup`, `omni run`, `omni usage`, and so on. The docs spell out `omnigent`. Type whichever you like, but keep it lowercase.
+
 ## 3. Connect your model credentials
 
 ```bash
@@ -70,11 +72,19 @@ At least one harness needs a `✓ default` provider. You need Claude for Issues 
 
 ## 4. Start Omnigent and open the web UI
 
+Any one of these works:
+
 ```bash
-omnigent start
+omni              # shortest
+omnigent          # same thing
+omnigent start    # explicit; the form to use in scripts
 ```
 
-This starts the local server and host daemon in the background, then opens the web UI at **http://127.0.0.1:6767**. Check on them any time:
+Each one starts the local server and host daemon in the background, then opens the web UI at **http://127.0.0.1:6767**. `omni start` works too.
+
+Bare `omni` or `omnigent` means "start" only when you type it in a terminal. In a script or CI job it prints help instead, so scripts should always say `omnigent start`. Running it again when Omnigent is already up is harmless.
+
+Check on them any time:
 
 ```bash
 omnigent server status    # Background server: running at http://127.0.0.1:6767 …
@@ -108,6 +118,7 @@ With `-p` and no interactive terminal (`< /dev/null`), `omnigent run` sends that
 | No `✓ default` provider | Run `omnigent setup` again |
 | Native harness fails to start | `tmux -V`: tmux must be installed |
 | Session won't start, mentions HTTP 401 or stale hosts | `omnigent stop`, then `omnigent start` |
+| `omnigent` with no arguments just prints help | You're not in an interactive terminal (a script, CI, or a piped shell). Use `omnigent start` |
 | Anything else | `omnigent diagnose` prints a read-only environment snapshot |
 
 **Next:** [Lab 2: CLI tour](02-cli-tour.md)

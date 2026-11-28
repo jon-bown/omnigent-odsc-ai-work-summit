@@ -1,0 +1,21 @@
+spec_version: 1
+name: careful
+description: Answers on a strong model at high effort. Reads the repo before answering.
+
+prompt: |
+  Answer the question you're given on its own merits. If it's about the code
+  in the current directory, read the relevant files first. Be concrete and
+  name the trade-offs. Don't edit files.
+
+executor:
+  type: omnigent
+  model: claude-sonnet-5-5
+  reasoning_effort: high
+  config:
+    harness: claude-sdk
+
+os_env:                          # a folder sub-agent declares its own (`inherit` only works inline)
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none

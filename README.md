@@ -47,10 +47,12 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 │   └── scripts/               ← sandbox repo + worktree helpers
 └── omnigent/                  ← Module 2: Omnigent, the CLI, and agents as code
     ├── README.md              ← concepts: meta-harness, harness families, agent YAML
+    ├── agent-parameters.md    ← model, reasoning effort, auth, sub-agents, …
     ├── cheatsheet.md          ← CLI and YAML reference
     ├── agents/                ← one agent file per harness + shared instructions
-    ├── labs/                  ← install, CLI tour, first agent, agent per issue
-    └── scripts/               ← check-agent.sh (validate agent YAML offline)
+    │   └── examples/          ← pinned models, per-role models, reasoning effort, side-by-side agents
+    ├── labs/                  ← install, CLI tour, first agent, agent per issue, polly & debby
+    └── scripts/               ← check-agent.sh (validate agents), copy-bundled-agent.sh (customize polly/debby)
 ```
 
 Coming next:
@@ -74,11 +76,13 @@ Then do the quick self-check:
 git clone https://github.com/jon-bown/omnigent-odsc-ai-work-summit.git
 cd omnigent-odsc-ai-work-summit
 ./worktrees/scripts/setup-sandbox.sh      # builds a throwaway practice repo
-./omnigent/scripts/check-agent.sh omnigent/agents/*.yaml
+./omnigent/scripts/check-agent.sh omnigent/agents/*.yaml omnigent/agents/examples/*.yaml omnigent/agents/examples/*/
 omnigent run omnigent/agents/hello.yaml -p "Reply with exactly: hello from omnigent" < /dev/null
 ```
 
 If the sandbox prints a worktree list, every agent shows `✓`, and the last command prints `hello from omnigent`, you're ready.
+
+> **`omnigent` or `omni`:** the install gives you both names for the same CLI, so `omni run …` works everywhere this workshop says `omnigent run …`. To start Omnigent and open its web UI, type `omni`, `omnigent`, or `omnigent start`. In a terminal all three do the same thing.
 
 ## Start here
 

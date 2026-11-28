@@ -1,0 +1,39 @@
+# Example: several agents on one problem, side by side (the debby pattern).
+# Format: directory bundle.
+#
+#   second-opinion/
+#   ├── config.yaml              ← this lead agent: fans out, then compares
+#   ├── AGENTS.md                ← the lead's instructions
+#   └── agents/
+#       ├── careful/config.yaml  ← strong model, high effort
+#       └── quick/config.yaml    ← small model, low effort
+#
+# Works with a single vendor: both answerers are Claude, on different models
+# and efforts. For a true cross-vendor second opinion, switch one answerer to
+# Codex (see the comment in agents/quick/config.yaml).
+#
+# Run:  omnigent run omnigent/agents/examples/second-opinion
+#       then ask a design question, e.g. "Should the cart store prices as
+#       floats or integer cents?"
+
+spec_version: 1
+name: second-opinion
+description: Asks two differently-configured agents the same question and compares the answers.
+
+executor:
+  type: omnigent
+  model: claude-sonnet-5-5
+  reasoning_effort: medium
+  config:
+    harness: claude-sdk
+
+os_env:                          # lets the lead (and you) work in the current directory
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none
+
+tools:
+  agents:
+    - careful
+    - quick

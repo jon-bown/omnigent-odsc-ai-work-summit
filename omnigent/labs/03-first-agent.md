@@ -1,7 +1,7 @@
 # Lab 3: Your first agent file
 
-**Goal:** Write an agent YAML from scratch, validate it, break it on purpose, run it, then move it to a different harness by changing one line.
-**Time:** ~10 minutes.
+**Goal:** Write an agent YAML from scratch, validate it, break it on purpose, run it, and move it to a different harness by changing one line. Then tune its model and reasoning effort.
+**Time:** ~20 minutes.
 
 From the repo root, put the helper scripts on your `PATH` for this shell:
 
@@ -86,6 +86,8 @@ That opens Omnigent's REPL. Ask it to explain the repo. Then try a one-shot run,
 omnigent run ~/odsc-agents/explainer.yaml -p "List the open issues in one line each." < /dev/null
 ```
 
+`omni ~/odsc-agents/explainer.yaml` is the same thing. When the first argument is a `.yaml` file or a path, `omnigent`/`omni` treats it as `run`.
+
 Both sessions appear in the web UI under the name **repo-explainer**. Run `git status` afterwards: the agent was asked not to change anything, and it shouldn't have.
 
 ## 6. Same agent, different harness
@@ -118,10 +120,132 @@ instructions: explainer.md
 
 and put the prompt text in `~/odsc-agents/explainer.md`. Relative paths resolve from the YAML file's directory. The workshop agents do exactly this: three YAML files share [`../agents/issue-fixer.md`](../agents/issue-fixer.md).
 
+## 8. Pin a model
+
+Switch the explainer back to `harness: claude-sdk` and pin a small model:
+
+```yaml
+executor:
+  harness: claude-sdk
+  model: claude-haiku-5-5
+```
+
+```bash
+check-agent.sh ~/odsc-agents/explainer.yaml       # model=claude-haiku-5-5
+cd ~/odsc-worktrees-sandbox/shop-api
+omnigent run ~/odsc-agents/explainer.yaml -p "List the open issues in one line each." < /dev/null
+omnigent usage --limit 3
+```
+
+The newest row in `usage` shows `claude-haiku-5-5`. Now override the model for one run without touching the file:
+
+```bash
+omnigent run ~/odsc-agents/explainer.yaml --model claude-sonnet-5-5 -p "List the open issues in one line each." < /dev/null
+omnigent usage --limit 3
+```
+
+Compare the two costs. In our runs, the same one-line answer cost about **20× more** on Sonnet than on Haiku. Which model each agent uses is a cost decision, and pinning it in the file puts that decision in code review.
+
+> If `claude-haiku-5-5` isn't available on your provider, use any model `omnigent setup` offered you. The model must match the harness's family: Claude models for `claude-*` harnesses, OpenAI models for `codex*`.
+
+## 9. Try reasoning effort, and find the trap
+
+Add a reasoning effort to the single file:
+
+```yaml
+executor:
+  harness: claude-sdk
+  model: claude-haiku-5-5
+  reasoning_effort: high
+```
+
+```bash
+check-agent.sh ~/odsc-agents/explainer.yaml
+```
+
+```
+✓ …/explainer.yaml  [file] name=repo-explainer  harness=claude-sdk  model=claude-haiku-5-5  effort=default  policies=none
+    ⚠ executor.reasoning_effort is ignored in a single-file agent; use the bundle format (see agent-parameters.md)
+```
+
+Omnigent itself would have said nothing. The run works, but effort stays at the default. **In 0.23.0, single-file agents ignore `reasoning_effort`**, along with `context_window`, `params`, and `async`. Remove that line, and use the bundle format, which honors them all:
+
+```bash
+mkdir -p ~/odsc-agents/explainer-tuned
+cat > ~/odsc-agents/explainer-tuned/config.yaml <<'EOF'
+spec_version: 1
+name: repo-explainer-tuned
+description: The explainer, thinking harder.
+
+executor:
+  type: omnigent
+  model: claude-haiku-5-5
+  reasoning_effort: high
+  config:
+    harness: claude-sdk
+
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none
+EOF
+cat > ~/odsc-agents/explainer-tuned/AGENTS.md <<'EOF'
+You explain codebases to new contributors. Summarize what the project does,
+how it is laid out, and what the open issues ask for. Don't change any files.
+EOF
+check-agent.sh ~/odsc-agents/explainer-tuned       # [bundle] … effort=high
+```
+
+Three differences from the single file:
+- `spec_version: 1` marks it as a bundle.
+- The harness moves under `executor.config`.
+- There's no `prompt`, because `AGENTS.md` in the same folder is picked up as the instructions automatically.
+
+Run it, then confirm the effort was really applied by reading it back from the session:
+
+```bash
+cd ~/odsc-worktrees-sandbox/shop-api
+omnigent run ~/odsc-agents/explainer-tuned -p "List the open issues in one line each." < /dev/null
+#   → note the session ID in the "Omnigent session: …/c/<id>" line
+omnigent session export --id <session-id> --output ~/odsc-agents/tuned.jsonl
+head -1 ~/odsc-agents/tuned.jsonl | grep -o '"reasoning_effort": "[a-z]*"'     # "reasoning_effort": "high"
+```
+
+Do the same export for a session from step 8 and you'll see `"reasoning_effort": null`.
+
+Now break it. Each harness accepts different values: Claude takes `low` `medium` `high` `xhigh` `max`, and Codex takes `none` through `xhigh`. Try each change below and run `check-agent.sh` after each:
+
+| Change | Result |
+| --- | --- |
+| `reasoning_effort: banana` | ✗ load error listing the valid values |
+| `reasoning_effort: minimal` | ✓ loads, ⚠ `harness 'claude-sdk' doesn't accept reasoning_effort: minimal (accepts: low medium high xhigh max)` |
+
+Set it back to `high` when you're done. Inside an interactive SDK session you can also type `/effort` to see the options and change effort for that session only, and `/model` to switch models.
+
+## 10. A different model per role
+
+Read [`../agents/examples/effort-tuned/`](../agents/examples/effort-tuned/). It's a bundle with a lead agent (`claude-sonnet-5-5`, effort `high`) and a `reviewer` sub-agent in `agents/reviewer/` (`claude-haiku-5-5`, effort `low`):
+
+```bash
+check-agent.sh "$REPO"/omnigent/agents/examples/effort-tuned
+```
+
+```
+✓ …/effort-tuned  [bundle] name=effort-tuned  harness=claude-sdk  model=claude-sonnet-5-5  effort=high  policies=none
+    └ sub-agent reviewer: harness=claude-sdk  model=claude-haiku-5-5  effort=low
+```
+
+The thinking goes where mistakes are expensive, which is writing the fix, and checking a diff runs on the cheap model. When we ran it and had the lead call the reviewer, the reviewer's session recorded its own model and effort, and `omnigent usage` showed the lead's session with both models' costs broken out.
+
+[Agent parameters](../agent-parameters.md) is the full reference: credentials (`auth`), `context_window`, `params`, `tool_groups`, and the per-harness effort table.
+
 ## Checkpoint
 
 - [ ] `check-agent.sh` passes on your file
 - [ ] You saw one error that Omnigent catches and one mistake it silently ignores
 - [ ] You ran the same agent on two harnesses and found both in the web UI
+- [ ] You pinned a model, overrode it with `--model`, and compared costs in `omnigent usage`
+- [ ] You set reasoning effort in a bundle and confirmed it in the session export
 
 **Next:** [Lab 4: One agent per issue](04-agent-per-issue.md)

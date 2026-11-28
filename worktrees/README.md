@@ -126,6 +126,8 @@ Branch naming: use a prefix like `agent/` so agent branches are easy to filter (
 
 `scripts/wt-new.sh` sets up this layout for you.
 
+> **You'll meet the other layout in Module 2.** Omnigent's `polly` orchestrator nests worktrees *inside* the repo, at `.worktrees/<task>` on branch `polly/<task>`, and hides them by adding `.worktrees/` to `.git/info/exclude`. That works, but the exclude applies to one clone only, so shared checkouts need a `.gitignore` entry. Either layout is fine. What matters is that it's consistent and predictable.
+
 ## 5. Gotchas for agent workflows
 
 | Gotcha | What happens | What to do |

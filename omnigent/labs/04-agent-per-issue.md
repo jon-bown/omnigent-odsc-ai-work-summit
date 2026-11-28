@@ -132,3 +132,5 @@ Keep the sandbox if you're continuing to Module 3. To reset everything instead:
 ```bash
 setup-sandbox.sh --force
 ```
+
+**Next:** [Lab 5: Many agents, one problem](05-multi-agent.md). Polly does this whole lab for you, then asks you to merge.
