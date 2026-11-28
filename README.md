@@ -46,16 +46,22 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 │   ├── guide.md               ← field guide: recipes, per-worktree setup, troubleshooting
 │   ├── labs/                  ← step-by-step exercises
 │   └── scripts/               ← sandbox repo + worktree helpers
-└── omnigent/                  ← Module 2: Omnigent, the CLI, and agents as code
-    ├── README.md              ← concepts: meta-harness, harness families, agent YAML
-    ├── agent-parameters.md    ← model, reasoning effort, auth, sub-agents, …
-    ├── command-guide.md       ← every CLI command and flag, grouped by task
-    ├── cheatsheet.md          ← CLI and YAML reference
-    ├── agents/                ← one agent file per harness + shared instructions
-    │   └── examples/          ← pinned models, per-role models, reasoning effort, side-by-side agents
-    ├── labs/                  ← install, CLI tour, first agent, agent per issue, polly & debby
-    └── scripts/               ← check-agent.sh (validate agents), copy-bundled-agent.sh (customize polly/debby)
+├── omnigent/                  ← Module 2: Omnigent, the CLI, and agents as code
+│   ├── README.md              ← concepts: meta-harness, harness families, agent YAML
+│   ├── agent-parameters.md    ← model, reasoning effort, auth, sub-agents, …
+│   ├── command-guide.md       ← every CLI command and flag, grouped by task
+│   ├── cheatsheet.md          ← CLI and YAML reference
+│   ├── agents/                ← one agent file per harness + shared instructions
+│   │   └── examples/          ← pinned models, per-role models, reasoning effort, side-by-side agents
+│   ├── labs/                  ← install, CLI tour, first agent, agent per issue, polly & debby
+│   └── scripts/               ← check-agent.sh (validate agents), copy-bundled-agent.sh (customize polly/debby)
+└── repo-agents/               ← agents that maintain THIS repo
+    ├── pr-reviewer/           ← reviews PRs against the workshop's conventions (different model + prompt)
+    ├── security-scanner/      ← scans every commit for new vulnerabilities; blocks risky pushes
+    └── scripts/               ← review-pr.sh, scan-commit.sh, install-hooks.sh, security-status.sh
 ```
+
+[`repo-agents/`](repo-agents/README.md) is a worked example of the workshop's idea applied to the workshop itself. Contributors: run `repo-agents/scripts/install-hooks.sh` once to scan every commit, and `repo-agents/scripts/review-pr.sh <n>` to review a PR.
 
 Coming next:
 
