@@ -11,10 +11,12 @@
 [[ "${OMNI_SECURITY_SCAN:-1}" == "0" ]] && exit 0
 export PATH="$HOME/.local/bin:$PATH"
 
-scanner="$(git rev-parse --show-toplevel)/repo-agents/scripts/scan-commit.sh"
-[[ -x "$scanner" ]] || scanner="__REPO_AGENTS_DIR__/scripts/scan-commit.sh"
+# Run ONLY the pinned copy install-hooks.sh made in the shared git directory.
+# Never the checked-out branch's copy: a branch could otherwise weaken its own gate.
+scanner="$(git rev-parse --path-format=absolute --git-common-dir)/omnigent-repo-agents/scripts/scan-commit.sh"
 if [[ ! -x "$scanner" ]] || ! command -v omnigent >/dev/null 2>&1; then
-  echo "⚠️  security-scanner unavailable (omnigent or scan-commit.sh missing); push not checked." >&2
+  echo "⚠️  security-scanner unavailable (omnigent missing, or re-run repo-agents/scripts/install-hooks.sh); push not checked." >&2
+  [[ "${OMNI_SECURITY_STRICT:-0}" == "1" ]] && { echo "⛔ OMNI_SECURITY_STRICT=1: push blocked." >&2; exit 1; }
   exit 0
 fi
 

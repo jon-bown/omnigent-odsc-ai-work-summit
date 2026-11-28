@@ -31,21 +31,24 @@ executor:
   #     harness: codex
   # and remove `model:` (or set one your Codex provider offers).
 
-# The wrapper starts the agent inside a detached worktree of the PR head,
-# so `.` is the PR's code, not your checkout.
-os_env:
-  type: caller_process
-  cwd: .
-  sandbox:
-    type: none            # see omnigent/README.md §5; the prompt forbids edits
+# NO os_env, on purpose: the reviewer has no file or shell tools at all.
+# Everything it reads (PR body, diff, full text of modified files, check
+# results) is untrusted PR content, and an agent with a shell could be talked
+# by that content into running commands as you. review-pr.sh runs the checks
+# and puts everything in the message instead. Same design as security-scanner.
 
-tool_groups:              # a reviewer needs files and a shell, not these
+async: false              # no background-work tools
+timers: false
+tool_groups:              # nothing to call: a reviewer reads and writes text only
   browser: false
   scheduled_tasks: false
-  memory: false
+  comments: false
+  policies: false
+  agent_discovery: false
   journal: false
   projects: false
   user_inbox: false
+  memory: false
 
 guardrails:
   policies:

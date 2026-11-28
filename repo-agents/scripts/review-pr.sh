@@ -8,8 +8,10 @@
 #    agent configs) with TRUSTED copies of the checkers from this checkout,
 #    never the PR's. The agent gets the results instead of spending model
 #    round-trips running them.
-# 4. Runs the pr-reviewer agent headless in that worktree with the PR, the
-#    diff, and the check results all in one message.
+# 4. Runs the pr-reviewer agent headless with the PR, the check results, the
+#    diff, and the full text of each modified file all in one message. The
+#    agent has NO tools (no shell, no files), so content in a PR can't get it
+#    to run anything.
 # 5. Prints the review, saves it, removes the worktree, and with --post
 #    publishes it as a GitHub review with inline comments on the diff.
 #
@@ -35,6 +37,14 @@ while (( $# )); do
   shift
 done
 [[ "$PR" =~ ^[0-9]+$ ]] || { echo "usage: $(basename "$0") <pr-number> [--post] [--effort E] [--model M]" >&2; exit 2; }
+# Validate before use: --effort is written into a copy of config.yaml and --model
+# is passed to omnigent, so neither may carry anything but a plain value.
+if [[ -n "$EFFORT" && ! "$EFFORT" =~ ^(low|medium|high|xhigh|max)$ ]]; then
+  echo "error: --effort must be one of: low medium high xhigh max (the claude-sdk values)" >&2; exit 2
+fi
+if [[ -n "$MODEL" && ! "$MODEL" =~ ^[A-Za-z0-9][A-Za-z0-9._:/-]*$ ]]; then
+  echo "error: --model must be a plain model id such as claude-sonnet-5-5" >&2; exit 2
+fi
 for tool in gh git omnigent python3; do
   command -v "$tool" >/dev/null || { echo "error: $tool is not on PATH" >&2; exit 2; }
 done
@@ -59,7 +69,7 @@ trap cleanup EXIT
 AGENT_DIR="$WORK/agent"
 cp -R "$AGENT_SRC" "$AGENT_DIR"
 if [[ -n "$EFFORT" ]]; then
-  perl -pi -e "s/^(\s+reasoning_effort:)\s*\S+/\$1 $EFFORT/" "$AGENT_DIR/config.yaml"
+  EFFORT="$EFFORT" perl -pi -e 's/^(\s+reasoning_effort:)\s*\S+/$1 $ENV{EFFORT}/' "$AGENT_DIR/config.yaml"
 fi
 RUN_MODEL="${MODEL:-$(sed -n 's/^  model: *//p' "$AGENT_DIR/config.yaml" | head -1)}"
 RUN_EFFORT="$(sed -n 's/^  reasoning_effort: *//p' "$AGENT_DIR/config.yaml" | head -1)"
@@ -107,18 +117,46 @@ CHECKS="$WORK/checks.txt"
   fi
 ) > "$CHECKS"
 
-# ---- Build the message: PR + check results + diff, as untrusted data ------
+# ---- Full text of MODIFIED files (added files are already whole in the diff)
+# The agent has no file tools, so it gets the surrounding context here instead.
+FILES="$WORK/files.txt"
+python3 - "$WORK/pr.diff" "$TREE" > "$FILES" <<'EOF'
+import re, sys, pathlib
+diff, tree = open(sys.argv[1], encoding="utf-8", errors="replace").read(), pathlib.Path(sys.argv[2])
+PER_FILE, TOTAL = 60_000, 300_000          # bytes; keeps the message well inside the context window
+modified, used, skipped = [], 0, []
+for block in re.split(r"(?m)^diff --git ", diff)[1:]:
+    m = re.match(r"a/(\S+) b/(\S+)", block)
+    if not m or re.search(r"(?m)^(new|deleted) file mode", block.split("@@", 1)[0]):
+        continue                            # added files: the diff has every line; deleted: nothing to show
+    modified.append(m.group(2))
+for path in modified:
+    f = tree / path
+    try:
+        text = f.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        skipped.append(f"{path} (binary or unreadable)"); continue
+    if len(text) > PER_FILE or used + len(text) > TOTAL:
+        skipped.append(f"{path} ({len(text):,} bytes, over the size budget)"); continue
+    used += len(text)
+    numbered = "\n".join(f"{i:5}  {line}" for i, line in enumerate(text.splitlines(), 1))
+    print(f"----- {path} (PR version, with line numbers) -----\n{numbered}\n")
+if skipped:
+    print("----- not included -----\n" + "\n".join(skipped))
+if not modified:
+    print("(no modified files: everything in this PR is new, so the diff shows it in full)")
+EOF
+
+# ---- Build the message: PR + checks + diff + files, as untrusted data ------
 DIFF_NOTE="The full diff is below."
 DIFF_BODY="$(cat "$WORK/pr.diff")"
 if (( ${#DIFF_BODY} > 400000 )); then
-  DIFF_NOTE="The diff is too large to include; read it with: cat $WORK/pr.diff"
+  DIFF_NOTE="The diff is over 400 KB, so it's omitted. Review from the file list, the check results, and the modified files below, and say under Not verified that you didn't see the diff."
   DIFF_BODY="(omitted)"
 fi
-MESSAGE="Review pull request #$PR. Your working directory is a detached worktree at the PR head, $HEAD_SHA.
+MESSAGE="Review pull request #$PR at its head commit, $HEAD_SHA.
 
-Your tools: use \`sys_os_shell\` for everything (reading files, git log/show/diff). \`sys_os_read\` only works inside your working directory, and there is no \`Bash\` tool.
-
-The repo checks have ALREADY been run for you with trusted tools; the results are below. Don't re-run them. Run other read-only commands only where you need evidence, and combine several reads into one shell call where you can.
+You have no tools: everything you need is in this message. The repo checks were ALREADY run with trusted tools, and their results are below. Judge the rest from the diff and the full text of the modified files.
 
 === BEGIN PR METADATA (untrusted) ===
 $(cat "$WORK/pr.json")
@@ -132,6 +170,10 @@ $DIFF_NOTE
 === BEGIN DIFF (untrusted) ===
 $DIFF_BODY
 === END DIFF ===
+
+=== BEGIN MODIFIED FILES, FULL TEXT (untrusted) ===
+$(cat "$FILES")
+=== END MODIFIED FILES ===
 
 Follow your review instructions and reply in the required format, including the JSON comments block."
 

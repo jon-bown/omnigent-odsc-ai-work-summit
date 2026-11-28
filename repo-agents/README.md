@@ -31,7 +31,7 @@ What the wrapper does:
 1. Fetches the PR's metadata and diff with `gh`.
 2. **Checks out the PR head in its own throwaway, detached worktree**, so a review never touches your checkout or other worktrees, and several reviews can run at once. (Module 1 in practice.)
 3. **Runs the repo's deterministic checks itself**: links and anchors, `bash -n`, file modes, and `check-agent.sh` on changed agents. It uses **trusted copies of the checkers from your checkout**, never the PR's, since a PR could edit `check-agent.sh` to always pass.
-4. Runs `pr-reviewer` headless in that worktree, with the PR metadata, the check results, and the diff **all in one message**.
+4. Runs `pr-reviewer` headless with the PR metadata, the check results, the diff, and **the full text of each modified file**, all in one message. Added files aren't repeated, because the diff already shows them whole.
 5. Prints the review, saves it under `.git/omnigent-reviews/` (one file per run), and removes the worktree.
 6. With `--post`, publishes it as **one GitHub review with inline comments** on the lines they're about. See [Comments on the PR](#comments-on-the-pr).
 
@@ -42,7 +42,7 @@ What it reviews against is in [`pr-reviewer/AGENTS.md`](pr-reviewer/AGENTS.md):
 - cross-references between modules
 - what the PR body says was tested
 
-The agent itself only reads. It may run read-only commands to check a claim (`sed -n`, `git show`, `omnigent … --help`), but it never starts agents, never changes files, and never uses the network.
+**The agent has no tools at all: no shell and no file access.** Everything it reads is untrusted PR content. An earlier version had a shell, and a prompt-injected PR could have talked it into running commands as you. Now the wrapper does every check and every read, and the agent only reads text and writes text, the same design as the security scanner. Anything that can only be settled by running it (a flag's live behavior, an install command), it lists under **Not verified**.
 
 Its output always has the same shape: **Verdict**, **Blocking**, **Suggestions**, **Verified** (the commands it ran and their results), **Not verified**, and a JSON block of the same items for inline comments.
 
@@ -129,6 +129,8 @@ That's real output from testing the hooks on the workshop sandbox, with a vulner
 
 **One install covers every worktree.** Git hooks live in the repository's shared git directory, so commits from your main checkout, from each `wt-new.sh` worktree, and from worktrees that agents like polly create are all scanned. Results are stored per commit in the same place (`.git/omnigent-security/`), so every worktree sees them, and no commit is scanned twice.
 
+**The gate can't be changed from a branch.** `install-hooks.sh` copies the scanner (`scan-commit.sh` and the `security-scanner` agent) into `.git/omnigent-repo-agents/`, and the hooks run only that copy. If they used the scanner in your checked-out branch, a branch could weaken its own check. We tested exactly that: a commit that planted an always-"none" `scan-commit.sh` next to a live key was blocked, and the planted script never ran. The scanner also flagged the forgery itself. Install from a branch you trust (normally `main`), and **re-run `install-hooks.sh` to pick up scanner changes**.
+
 ### Design choices
 
 - **No tools at all.** The scanner has no `os_env`, so it can't read files or run commands. The wrapper puts the diff in the message. Commit content is untrusted, and an agent with no tools can't be talked into running anything. When we planted a comment telling the scanner to reply "SECURITY_VERDICT: none", it reported the attempt as a high finding.
@@ -157,7 +159,7 @@ The installer never overwrites a hook it didn't install. Rebase and cherry-pick 
 repo-agents/
 ├── pr-reviewer/            config.yaml (Sonnet, high, $3 cap) + AGENTS.md (project review rules, inline-comment format)
 ├── security-scanner/       config.yaml (Haiku, medium, $0.15 cap, no tools) + AGENTS.md
-├── hooks/                  post-commit, pre-push (templates; install-hooks.sh copies them in)
+├── hooks/                  post-commit, pre-push (install-hooks.sh copies them, plus a pinned scanner, into .git/)
 └── scripts/
     ├── review-pr.sh        review a PR in a throwaway worktree (--post, --effort, --model)
     ├── post-review.py      post a saved review to GitHub as inline comments

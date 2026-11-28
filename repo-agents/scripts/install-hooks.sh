@@ -8,6 +8,12 @@
 # the main checkout and every worktree, including worktrees that agents
 # (for example polly's workers) create later.
 #
+# The scanner itself (scan-commit.sh and the security-scanner agent) is COPIED
+# into <git-common-dir>/omnigent-repo-agents/ and the hooks run only that copy,
+# so the branch checked out in a worktree can't change what the gate runs.
+# Install from a branch you trust (normally main), and re-run this script to
+# pick up scanner changes.
+#
 # Usage:
 #   install-hooks.sh [repo-path]               install into repo-path (default: current repo)
 #   install-hooks.sh --uninstall [repo-path]   remove them
@@ -24,6 +30,7 @@ REPO="${1:-.}"
 
 AGENTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HOOKS="$(git -C "$REPO" rev-parse --path-format=absolute --git-path hooks)"
+PINNED="$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/omnigent-repo-agents"
 mkdir -p "$HOOKS"
 
 for name in post-commit pre-push; do
@@ -37,11 +44,21 @@ for name in post-commit pre-push; do
     [[ -e "$dest" ]] && rm -f "$dest" && echo "removed $dest"
     continue
   fi
-  template="$(cat "$AGENTS_DIR/hooks/$name")"
-  printf '%s\n' "${template//__REPO_AGENTS_DIR__/$AGENTS_DIR}" > "$dest"
+  cp "$AGENTS_DIR/hooks/$name" "$dest"
   chmod +x "$dest"
   echo "installed $dest"
 done
+
+# Pin the scanner the hooks run (see the header).
+if [[ $UNINSTALL -eq 1 ]]; then
+  [[ -d "$PINNED" && "$PINNED" == */omnigent-repo-agents ]] && rm -rf -- "$PINNED" && echo "removed $PINNED"
+else
+  [[ -d "$PINNED" && "$PINNED" == */omnigent-repo-agents ]] && rm -rf -- "$PINNED"
+  mkdir -p "$PINNED/scripts"
+  cp "$AGENTS_DIR/scripts/scan-commit.sh" "$PINNED/scripts/"
+  cp -R "$AGENTS_DIR/security-scanner" "$PINNED/"
+  echo "pinned  $PINNED (scanner from $(git -C "$AGENTS_DIR" rev-parse --short HEAD 2>/dev/null || echo 'this checkout'))"
+fi
 
 if [[ $UNINSTALL -eq 0 ]]; then
   echo

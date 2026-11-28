@@ -16,9 +16,9 @@ done
 export PATH="$HOME/.local/bin:$PATH"          # GUI git clients often lack this
 command -v omnigent >/dev/null 2>&1 || exit 0
 
-# Prefer this worktree's copy of the scanner; fall back to where it was installed from.
-scanner="$(git rev-parse --show-toplevel)/repo-agents/scripts/scan-commit.sh"
-[[ -x "$scanner" ]] || scanner="__REPO_AGENTS_DIR__/scripts/scan-commit.sh"
+# Run ONLY the pinned copy install-hooks.sh made in the shared git directory.
+# Never the checked-out branch's copy: a branch could otherwise weaken its own gate.
+scanner="$(git rev-parse --path-format=absolute --git-common-dir)/omnigent-repo-agents/scripts/scan-commit.sh"
 [[ -x "$scanner" ]] || exit 0
 
 sha="$(git rev-parse HEAD)"
