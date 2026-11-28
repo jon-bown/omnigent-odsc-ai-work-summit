@@ -233,7 +233,10 @@ A `post-checkout` hook runs on `git worktree add`, with the previous HEAD set to
 
 ```bash
 hook="$(git rev-parse --path-format=absolute --git-path hooks)/post-checkout"
-[ -e "$hook" ] && echo "A post-checkout hook already exists at $hook. Add the block below to it instead." && false || cat > "$hook" <<'EOF'
+if [ -e "$hook" ]; then
+  echo "A post-checkout hook already exists at $hook. Add the block below to it instead."
+else
+cat > "$hook" <<'EOF'
 #!/usr/bin/env bash
 # $1 = previous HEAD: all zeros when `git worktree add` creates a new worktree
 if [[ "$1" =~ ^0+$ ]]; then
@@ -244,7 +247,8 @@ if [[ "$1" =~ ^0+$ ]]; then
 fi
 exit 0
 EOF
-[ -f "$hook" ] && chmod +x "$hook"
+chmod +x "$hook"
+fi
 ```
 
 ```

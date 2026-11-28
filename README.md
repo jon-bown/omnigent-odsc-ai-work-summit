@@ -56,9 +56,11 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 │   ├── labs/                  ← install, CLI tour, first agent, agent per issue, polly & debby
 │   └── scripts/               ← check-agent.sh (validate agents), copy-bundled-agent.sh (customize polly/debby), omni-python.sh
 └── repo-agents/               ← agents that maintain THIS repo
+    ├── README.md              ← how both agents work, and how to use them
     ├── pr-reviewer/           ← reviews PRs against the workshop's conventions (different model + prompt)
     ├── security-scanner/      ← scans every commit for new vulnerabilities; blocks risky pushes
-    └── scripts/               ← review-pr.sh, scan-commit.sh, install-hooks.sh, security-status.sh
+    ├── hooks/                 ← post-commit and pre-push (installed into .git/ by install-hooks.sh)
+    └── scripts/               ← review-pr.sh, post-review.py, scan-commit.sh, install-hooks.sh, security-status.sh, check-links.py
 ```
 
 [`repo-agents/`](repo-agents/README.md) is a worked example of the workshop's idea applied to the workshop itself. Contributors: run `repo-agents/scripts/install-hooks.sh` once to scan every commit, and `repo-agents/scripts/review-pr.sh <n>` to review a PR.

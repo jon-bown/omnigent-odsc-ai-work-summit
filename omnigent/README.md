@@ -245,7 +245,7 @@ Polly does what Modules 1 and 2 have you do by hand, and **writes no code hersel
 4. **Dispatches** an implementer to each worktree in parallel. Native workers are real Claude Code or Codex TUIs, and you can open and take over any of them from the web UI's Subagents panel.
 5. **Re-runs the tests herself** on each branch rather than trusting the worker's report.
 6. **Routes each diff to a reviewer from a different vendor**, so Codex reviews Claude Code's work and the other way round.
-7. Each implementer opens its own PR. **You merge**; polly never does.
+7. Her instructions have each implementer open its own PR when the repo has a remote. **You merge**; polly never does. (We've only run her on the remote-less sandbox, where she commits to local branches instead. See Lab 5.)
 
 We ran `omni polly` on the sandbox with "fix issues 1 and 3 in parallel" on a machine where only Claude was installed. In about two minutes she created both worktrees and branches, had two Claude Code workers fix the issues in parallel, re-ran each branch's tests (5 and 24 passing), and left `main` untouched. The session cost **$0.86**. She also said plainly that **neither diff was cross-vendor reviewed**, because no second vendor could boot. Cross-vendor review needs at least two vendors installed and signed in.
 
@@ -254,7 +254,7 @@ Three things to know before you point polly at a real repository:
 | | What polly does | Why it matters |
 | --- | --- | --- |
 | **Worktree location** | Inside the repo, in `.worktrees/`, hidden through `.git/info/exclude` | Different from Module 1's sibling layout. `.git/info/exclude` applies to your clone only, so other tools and other clones still see the folders. |
-| **Pushes** | Her bundled `blast_radius` guardrail has `gate_pushes: false`. Force-push, `rm -rf /`, and hard-resets to a remote are **denied**, but plain `git push` and `gh pr merge` are **not gated**. | With a remote configured, her workers push branches and open PRs without asking. Module 3 changes that. |
+| **Pushes** | Her bundled `blast_radius` guardrail has `gate_pushes: false`. Force-push, `rm -rf /`, and hard-resets to a remote are **denied**, but plain `git push` and `gh pr merge` are **not gated**. | With a remote configured, nothing in her guardrails stops her workers from pushing branches or opening PRs without asking. (This comes from her config, not from a live run with a remote.) Module 3 changes that. |
 | **Fan-out** | `spawn_bounds` caps her at 6 dispatches per turn | A built-in concurrency limit: work goes out in waves, not as an unbounded fleet. |
 
 These guardrails live in her config, so you can change them. [`scripts/copy-bundled-agent.sh`](scripts/copy-bundled-agent.sh) copies polly out of your installed Omnigent so you can, for example, require approval before every push. Lab 5 walks through it.

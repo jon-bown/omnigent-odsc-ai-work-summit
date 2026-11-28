@@ -139,7 +139,7 @@ Branch naming: use a prefix like `agent/` so agent branches are easy to filter (
 | **Deleting the folder by hand** | `rm -rf` leaves a stale entry; `git worktree list` marks it `prunable`. | `git worktree prune`. Better: always use `git worktree remove`. |
 | **Removing a dirty worktree** | `fatal: '…' contains modified or untracked files, use --force to delete it` | That's git protecting you. Commit or check the diff first; use `--force` only when you mean it. |
 | **Shared config** | `git config` in one worktree changes it for all of them. | For per-worktree settings, enable `git config extensions.worktreeConfig true` and then use `git config --worktree …`. |
-| **Agent wanders out of its directory** | An agent `cd`s to the main checkout "to see the whole repo" and edits there. | Start the agent *inside* the worktree and tell it to stay there. In Module 3, an Omnigent policy enforces this. |
+| **Agent wanders out of its directory** | An agent `cd`s to the main checkout "to see the whole repo" and edits there. | Start the agent *inside* the worktree and tell it to stay there. Instructions only ask; a policy can enforce it. Omnigent ships a `worktree_guard` policy that confines an agent's file writes to its worktree, and Module 3 covers policies. |
 
 ## 6. Labs
 

@@ -44,9 +44,9 @@ What it reviews against is in [`pr-reviewer/AGENTS.md`](pr-reviewer/AGENTS.md):
 
 **The agent has no tools at all: no shell and no file access.** Everything it reads is untrusted PR content. An earlier version had a shell, and a prompt-injected PR could have talked it into running commands as you. Now the wrapper does every check and every read, and the agent only reads text and writes text, the same design as the security scanner. Anything that can only be settled by running it (a flag's live behavior, an install command), it lists under **Not verified**.
 
-Its output always has the same shape: **Verdict**, **Blocking**, **Suggestions**, **Verified** (the commands it ran and their results), **Not verified**, and a JSON block of the same items for inline comments.
+Its output always has the same shape: **Verdict**, **Blocking**, **Suggestions**, **Verified** (the check results and file lines it relied on), **Not verified**, and a JSON block of the same items for inline comments.
 
-Guardrails: a **$3.00** spend cap and **80** tool calls per review.
+Guardrails: a **$3.00** spend cap per review. The 80-tool-call cap in its config is kept as a backstop, though the agent now has no tools to call.
 
 **What it found on its first real run.** We pointed it at PR #2 (all of Module 2: 29 files, +2,206 lines). In about 2½ minutes and for **$0.44** it returned ⛔ *Changes requested* with three blocking issues the author had missed. Each would have tripped attendees:
 

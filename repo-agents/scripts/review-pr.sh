@@ -31,7 +31,7 @@ while (( $# )); do
     --post)   POST=1 ;;
     --effort) EFFORT="${2:?--effort needs a value}"; shift ;;
     --model)  MODEL="${2:?--model needs a value}"; shift ;;
-    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) PR="$1" ;;
   esac
   shift

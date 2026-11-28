@@ -35,7 +35,9 @@ mkdir -p "$STORE"
 REPORT="$STORE/$SHA.md"
 VERDICT="$STORE/$SHA.verdict"
 LOCK="$STORE/$SHA.lock"
-MAX_DIFF_BYTES="${OMNI_SECURITY_MAX_DIFF_BYTES:-150000}"
+# Under 128 KiB: the diff goes in one `-p` argument, and Linux caps a single
+# argument at 128 KiB (MAX_ARG_STRLEN), including the prompt text around it.
+MAX_DIFF_BYTES="${OMNI_SECURITY_MAX_DIFF_BYTES:-110000}"
 
 print_result() {
   local summary

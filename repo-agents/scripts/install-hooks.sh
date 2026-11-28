@@ -25,7 +25,7 @@ set -euo pipefail
 MARKER="omnigent-repo-agents hook"
 UNINSTALL=0
 [[ "${1:-}" == "--uninstall" ]] && { UNINSTALL=1; shift; }
-[[ "${1:-}" == "-h" || "${1:-}" == "--help" ]] && { sed -n '2,17p' "$0"; exit 0; }
+[[ "${1:-}" == "-h" || "${1:-}" == "--help" ]] && { sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 0; }
 REPO="${1:-.}"
 
 AGENTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

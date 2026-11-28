@@ -123,8 +123,8 @@ Clean up when you're done looking:
 
 ```bash
 for w in .worktrees/*/; do [ -d "$w" ] && git worktree remove --force "$w"; done
-git branch -D polly/001-negative-quantity polly/003-money-formatting
-rm -r .polly
+git for-each-ref --format='%(refname:short)' 'refs/heads/polly/' | while read -r b; do git branch -D "$b"; done
+rm -rf .polly
 ```
 
 ## 3. Build your own side-by-side agent

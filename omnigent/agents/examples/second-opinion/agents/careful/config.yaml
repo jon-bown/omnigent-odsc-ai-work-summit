@@ -18,4 +18,4 @@ os_env:                          # a folder sub-agent declares its own (`inherit
   type: caller_process
   cwd: .
   sandbox:
-    type: none
+    type: none                   # see omnigent/README.md §5: sandboxed agents can't commit from a git worktree
