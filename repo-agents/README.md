@@ -6,7 +6,7 @@ The modules teach agents as code. This folder applies the idea to this repositor
 
 | Agent | Runs on | Model, effort | Triggered by | Output |
 | --- | --- | --- | --- | --- |
-| [`pr-reviewer`](pr-reviewer/) | each pull request | `claude-sonnet-5-5`, `high` | you: `review-pr.sh <n>` | a structured review: verdict, blocking issues, suggestions, what it verified |
+| [`pr-reviewer`](pr-reviewer/) | each pull request | `claude-sonnet-5-5`, `high` | you: `review-pr.sh <n>` | a structured review (verdict, blocking issues, suggestions, what it verified), optionally posted as **inline comments** on the PR |
 | [`security-scanner`](security-scanner/) | **every commit** | `claude-haiku-5-5`, `medium` | git hooks: after each commit, and before each push | a verdict (`none` … `critical`) and findings; high or critical **blocks the push** |
 
 Both are bundles (folders with `config.yaml` and `AGENTS.md`), because `reasoning_effort` and guardrails only take effect in that format. See [agent parameters](../omnigent/agent-parameters.md#pick-a-format-first-the-one-surprise).
@@ -20,16 +20,20 @@ Most of this repo's changes are written with Claude Opus. A reviewer on the same
 ## `pr-reviewer`
 
 ```bash
-repo-agents/scripts/review-pr.sh 2            # review PR #2 and print it
-repo-agents/scripts/review-pr.sh 2 --post     # …and post it as a comment on the PR (as you)
+repo-agents/scripts/review-pr.sh 2                    # review PR #2 and print it (~70s)
+repo-agents/scripts/review-pr.sh 2 --post             # …and post it to the PR as inline comments (as you)
+repo-agents/scripts/review-pr.sh 2 --effort medium    # quicker, cheaper pass (~50s)
+repo-agents/scripts/review-pr.sh 2 --model claude-opus-5-5   # a different model for this run
 ```
 
 What the wrapper does:
 
 1. Fetches the PR's metadata and diff with `gh`.
 2. **Checks out the PR head in its own throwaway, detached worktree**, so a review never touches your checkout or other worktrees, and several reviews can run at once. (Module 1 in practice.)
-3. Runs `pr-reviewer` headless in that worktree, and points it at the metadata, the diff, and **trusted copies of the repo's checkers from your checkout**. It never uses the PR's copies, since a PR could edit `check-agent.sh` to always pass.
-4. Prints the review, saves it to `.git/omnigent-reviews/pr-<n>-<sha>.md`, and removes the worktree.
+3. **Runs the repo's deterministic checks itself**: links and anchors, `bash -n`, file modes, and `check-agent.sh` on changed agents. It uses **trusted copies of the checkers from your checkout**, never the PR's, since a PR could edit `check-agent.sh` to always pass.
+4. Runs `pr-reviewer` headless in that worktree, with the PR metadata, the check results, and the diff **all in one message**.
+5. Prints the review, saves it under `.git/omnigent-reviews/` (one file per run), and removes the worktree.
+6. With `--post`, publishes it as **one GitHub review with inline comments** on the lines they're about. See [Comments on the PR](#comments-on-the-pr).
 
 What it reviews against is in [`pr-reviewer/AGENTS.md`](pr-reviewer/AGENTS.md):
 - accuracy about Omnigent 0.23.0, including the facts this repo has already verified
@@ -38,9 +42,9 @@ What it reviews against is in [`pr-reviewer/AGENTS.md`](pr-reviewer/AGENTS.md):
 - cross-references between modules
 - what the PR body says was tested
 
-It runs only cheap local checks: the link checker, `bash -n`, file modes, and `check-agent.sh`. It never starts agents or uses the network.
+The agent itself only reads. It may run read-only commands to check a claim (`sed -n`, `git show`, `omnigent … --help`), but it never starts agents, never changes files, and never uses the network.
 
-Its output always has the same shape: **Verdict**, **Blocking**, **Suggestions**, **Verified** (the commands it ran and their results), and **Not verified**.
+Its output always has the same shape: **Verdict**, **Blocking**, **Suggestions**, **Verified** (the commands it ran and their results), **Not verified**, and a JSON block of the same items for inline comments.
 
 Guardrails: a **$3.00** spend cap and **80** tool calls per review.
 
@@ -54,7 +58,35 @@ It also ran the trusted link and agent checkers, confirmed that the PR's copy of
 
 A second run on the same commit (3 minutes, $0.52) flagged the same first two blocking issues but not the third. **Model reviews vary from run to run.** Treat a review as a strong second pair of eyes, not a proof that nothing else is wrong. The human merge decision stays.
 
-> `--post` publishes the review on GitHub under your account. Read it first.
+### Making it faster
+
+The first version took 2½–3 minutes. The session timeline showed where the time went. The agent made **about 20 tool calls, one after another**, and each one cost a full model round-trip (2–20s):
+- About 10s was lost at the start on a disabled `Bash` tool and a file read that's blocked outside the worktree.
+- About six calls re-ran checks that a script can run for free.
+- 44s went on writing the final review.
+
+So the wrapper now runs the checks itself, passes everything in the first message, and tells the agent which tools work and to batch its reads. The prompt caps it at about 10 tool calls and keeps each suggestion to two or three sentences.
+
+Measured on the same PR (#2 at `b24b870`):
+
+| Version | Time | Cost | Tool calls | Found |
+| --- | --- | --- | --- | --- |
+| before: agent runs its own checks, `high` | 143–177s | $0.44–0.52 | ~20 | (earlier commit: 3 blocking) |
+| **now, `high` (default)** | **72s** | **$0.34** | 4 | no blocking issues; 7 suggestions |
+| now, `--effort medium` | 52s | $0.12 | 3 | no blocking issues; 6 suggestions |
+
+Both new runs confirmed that the three earlier blocking issues were fixed. Most of the speedup came from the wrapper, not the effort level. `medium` is about ⅓ of the cost, and its suggestions were as useful but **different**: only 2 of its 6 overlapped with the `high` run's 7. We only have evidence that `high` catches *blocking* issues, so it stays the default. Use `--effort medium` for a quick pass while you work, and the default before you merge.
+
+### Comments on the PR
+
+`--post` publishes the review the way a human reviewer would: one GitHub review, with each finding attached to its line as an inline comment and a short summary on top (verdict, what was verified, what wasn't).
+
+- **The agent writes the comments; the wrapper posts them.** The agent has no network access and no `gh`. It ends its review with a JSON list of `{path, line, severity, body}`. [`post-review.py`](scripts/post-review.py) checks each line against the PR diff, because GitHub only accepts inline comments on lines in the diff. It posts those inline and moves any others into the summary.
+- **It only ever comments.** It posts with event `COMMENT`. It never approves or requests changes, so a person still makes the merge call. (GitHub doesn't let you approve your own PR anyway.)
+- **It posts as you**, through your `gh` login, and each comment is labeled as automated. Read the printed review before you pass `--post`.
+- To post a review you already ran, without paying for another run, use the command `review-pr.sh` prints at the end (`python3 repo-agents/scripts/post-review.py <saved.md> <saved.diff> --pr <n> --sha <sha>`). Add `--dry-run` to see the exact payload first.
+
+PR #2's [first posted review](https://github.com/jon-bown/omnigent-odsc-ai-work-summit/pull/2#pullrequestreview-6096140192) is an example: 7 suggestions, each on its line.
 
 ---
 
@@ -123,11 +155,12 @@ The installer never overwrites a hook it didn't install. Rebase and cherry-pick 
 
 ```
 repo-agents/
-├── pr-reviewer/            config.yaml (Sonnet, high, $3 cap) + AGENTS.md (project review rules)
+├── pr-reviewer/            config.yaml (Sonnet, high, $3 cap) + AGENTS.md (project review rules, inline-comment format)
 ├── security-scanner/       config.yaml (Haiku, medium, $0.15 cap, no tools) + AGENTS.md
 ├── hooks/                  post-commit, pre-push (templates; install-hooks.sh copies them in)
 └── scripts/
-    ├── review-pr.sh        review a PR in a throwaway worktree
+    ├── review-pr.sh        review a PR in a throwaway worktree (--post, --effort, --model)
+    ├── post-review.py      post a saved review to GitHub as inline comments
     ├── scan-commit.sh      scan one commit
     ├── security-status.sh  verdicts for recent commits, or one full report
     ├── install-hooks.sh    install or uninstall the hooks
