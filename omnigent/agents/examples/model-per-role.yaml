@@ -19,6 +19,7 @@ prompt: |
   agent and address anything it flags.
 
 executor:
+  # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
   harness: claude-sdk
   model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
 

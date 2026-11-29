@@ -20,7 +20,7 @@ FENCE = re.compile(r"^```.*?^```", re.M | re.S)
 
 
 def slug(heading: str) -> str:
-    return re.sub(r"[^a-z0-9 -]", "", heading.strip().lower()).replace(" ", "-")
+    return re.sub(r"[^a-z0-9_ -]", "", heading.strip().lower()).replace(" ", "-")   # GitHub keeps _ and -
 
 
 def markdown_files(root: Path):

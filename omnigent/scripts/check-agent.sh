@@ -11,6 +11,10 @@
 #   - unknown keys (a typo like `modle:` loads fine and does nothing)
 #   - settings that only the bundle format honors (reasoning_effort, params, …)
 #   - a reasoning_effort value the chosen harness doesn't accept
+#   - a model the chosen harness can't run (for example a Claude model on a Codex
+#     harness: the usual mistake after swapping harnesses)
+#   - a harness that isn't installed or signed in on THIS machine, when a local
+#     Omnigent server is running (set OMNI_CHECK_READINESS=0 to skip this)
 #
 # Usage:
 #   check-agent.sh omnigent/agents/*.yaml omnigent/agents/examples/*
@@ -26,10 +30,16 @@ fi
 OMNI_PY="$("$(dirname "${BASH_SOURCE[0]}")/omni-python.sh")"
 
 exec "$OMNI_PY" -I - "$@" <<'PY'
+import json
+import os
+import socket
 import sys
+import urllib.request
 from pathlib import Path
 
 import yaml
+from omnigent.harness_availability import harness_launch_availability
+from omnigent.models.model_override import model_family_mismatch
 from omnigent.spec import load
 from omnigent.util.reasoning_effort import efforts_for_harness
 
@@ -104,6 +114,46 @@ def bundle_warnings(raw: dict) -> list[str]:
     return out
 
 
+def family_warning(model, harness, who):
+    """Omnigent's own rule for which model ids a harness can run."""
+    if not model:
+        return []
+    reason = model_family_mismatch(harness, model)
+    if not reason:
+        return []
+    reason = reason.split(". Use the ")[0]          # drop polly-specific advice
+    return [f"{who}{reason}. Change `model:`, or remove it to use your provider's default"]
+
+
+def host_readiness():
+    """Which harnesses this machine can launch, from the local Omnigent server (or None)."""
+    if os.environ.get("OMNI_CHECK_READINESS", "1") == "0":
+        return None
+    url = os.environ.get("OMNI_CHECK_SERVER", "http://127.0.0.1:6767").rstrip("/")
+    try:
+        with urllib.request.urlopen(f"{url}/v1/hosts", timeout=2) as r:
+            hosts = json.load(r).get("hosts") or []
+    except Exception:
+        return None
+    mine = [h for h in hosts if h.get("name") == socket.gethostname()] or (hosts if len(hosts) == 1 else [])
+    return mine[0].get("configured_harnesses") if mine else None
+
+
+READINESS = host_readiness()
+
+
+def readiness_warning(harness, who):
+    if READINESS is None:
+        return []
+    ok, reason = harness_launch_availability(harness, READINESS)
+    if ok is False:
+        hint = {"binary-missing": "its CLI isn't installed",
+                "needs-auth": "it isn't signed in",
+                "unconfigured": "it isn't set up (run `omnigent setup`)"}.get(reason, reason or "not ready")
+        return [f"{who}harness '{harness}' can't run on this machine yet: {hint}"]
+    return []
+
+
 failed = 0
 for arg in sys.argv[1:]:
     path = Path(arg)
@@ -119,6 +169,8 @@ for arg in sys.argv[1:]:
 
     ex = spec.executor
     warnings += effort_warning(ex.reasoning_effort, ex.harness_kind, "")
+    warnings += family_warning(ex.model, ex.harness_kind, "")
+    warnings += readiness_warning(ex.harness_kind, "")
     policies = [p.name for p in (spec.guardrails.policies or [])] if spec.guardrails else []
     fmt = "bundle" if is_bundle else "file"
     print(f"✓ {path}  [{fmt}] name={spec.name}  harness={ex.harness_kind}  "
@@ -131,9 +183,13 @@ for arg in sys.argv[1:]:
               f"model={sub_model or 'default'}  effort={sub.executor.reasoning_effort or 'default'}")
         warnings += effort_warning(sub.executor.reasoning_effort, sub.executor.harness_kind,
                                    f"sub-agent {sub.name}: ")
+        warnings += family_warning(sub_model, sub.executor.harness_kind, f"sub-agent {sub.name}: ")
+        warnings += readiness_warning(sub.executor.harness_kind, f"sub-agent {sub.name}: ")
 
     for w in warnings:
         print(f"    ⚠ {w}")
 
+if READINESS is None and os.environ.get("OMNI_CHECK_READINESS", "1") != "0":
+    print("  (skipped the installed-harness check: no local Omnigent server; start one with `omnigent start`)")
 sys.exit(1 if failed else 0)
 PY

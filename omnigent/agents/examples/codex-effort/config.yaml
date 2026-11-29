@@ -22,6 +22,7 @@ executor:
   reasoning_effort: high
   # model: <a model your Codex provider offers>; unset = your Codex default
   config:
+    # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
     harness: codex-native
 
 os_env:

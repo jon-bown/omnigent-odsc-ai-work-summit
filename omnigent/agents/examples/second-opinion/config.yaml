@@ -25,6 +25,7 @@ executor:
   model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
   reasoning_effort: medium
   config:
+    # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
     harness: claude-sdk
 
 os_env:                          # lets the lead (and you) work in the current directory

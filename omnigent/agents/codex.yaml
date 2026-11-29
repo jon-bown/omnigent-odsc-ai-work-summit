@@ -15,6 +15,7 @@ description: Fixes one issue in its own git worktree using Codex.
 instructions: issue-fixer.md
 
 executor:
+  # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
   harness: codex-native        # Codex TUI (needs the `codex` CLI, `codex login`, and tmux)
   # model: leave unset to use your Codex default, or pin one, e.g. gpt-5.5
 

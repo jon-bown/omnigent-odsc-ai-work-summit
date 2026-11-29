@@ -109,8 +109,9 @@ CHECKS="$WORK/checks.txt"
   done | sort -u || true)"
   if [[ -n "$AGENTS" ]]; then
     echo; echo "\$ <trusted>/check-agent.sh <each changed agent>"
+    # Skip the installed-harness check: a PR is not wrong because THIS machine lacks Codex.
     # shellcheck disable=SC2086
-    "$CHECK_AGENT" $AGENTS 2>&1 || true
+    OMNI_CHECK_READINESS=0 "$CHECK_AGENT" $AGENTS 2>&1 || true
   fi
   if grep -qE '(^|/)(check-agent\.sh|check-links\.py)$' <<<"$CHANGED"; then
     echo; echo "NOTE: this PR changes a checker. Its version was NOT used above; review the change by reading it."

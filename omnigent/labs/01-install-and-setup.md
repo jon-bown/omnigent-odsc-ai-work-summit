@@ -10,14 +10,13 @@
 | `git` | worktrees (Module 1) | `git --version` |
 | `uv` | installs Omnigent (the installer offers to set it up) | `uv --version` |
 | Python 3.12+ | Omnigent's runtime (uv can provide it) | `uv python list` |
-| `tmux` | required for native harnesses (`omnigent claude`, `omnigent codex`) | `tmux -V` |
+| `tmux` | required for native harnesses (`omnigent claude`, `omnigent codex`, `omnigent opencode`, …) | `tmux -V` |
 | Node.js 22+ and `npm` | used to install harness CLIs | `node --version` |
-| Claude Code CLI | Issue 1's harness | `claude --version` |
-| Codex CLI | Issue 2's harness | `codex --version` |
+| **Your** coding agent's CLI | the harness you'll use. The demo uses Claude Code (Issue 1) and Codex (Issue 2); any [supported harness](../bring-your-own-harness.md) works | `claude --version`, `codex --version`, `opencode --version`, … |
 
 Install `tmux` with `brew install tmux` (macOS) or `sudo apt install tmux` (Debian/Ubuntu).
 
-Don't have Codex, or can't use it at work? That's fine. Lab 4 shows how to point Issue 2 at a harness you do have.
+You need **one** harness, not the demo's two. If you don't have Claude Code or Codex, or can't use them at work, use the agent you do have: [Bring your own harness](../bring-your-own-harness.md) shows what to change.
 
 ## 2. Install Omnigent
 
@@ -68,7 +67,7 @@ Credentials (by harness)
     …
 ```
 
-At least one harness needs a `✓ default` provider. You need Claude for Issues 1 and 3.
+At least one harness needs a `✓ default` provider. The workshop's agent files default to Claude because the demo does; if yours is different, see [Bring your own harness](../bring-your-own-harness.md).
 
 ## 4. Start Omnigent and open the web UI
 

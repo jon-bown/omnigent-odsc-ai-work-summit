@@ -22,6 +22,7 @@ executor:
   model: claude-haiku-5-5
   reasoning_effort: medium
   config:
+    # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
     harness: claude-sdk
 
 # No os_env on purpose (see above).

@@ -42,6 +42,8 @@ The seeded branches were written by a script. When you review a branch **an agen
 review-branch.sh --model claude-opus-5-5 agent/issue-3-money
 ```
 
+For a cross-**vendor** review (Claude's work reviewed by Codex, or the other way round), change the reviewer's harness in a copy of [`branch-reviewer/config.yaml`](../agents/branch-reviewer/config.yaml), as its comment describes. See [Bring your own harness](../../omnigent/bring-your-own-harness.md).
+
 > `review-branch.sh` **runs each branch's tests on your machine**, unsandboxed. Only review branches whose code you'd be willing to run yourself.
 
 Each review takes about 20–30 seconds and looks like this:

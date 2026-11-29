@@ -14,7 +14,7 @@ Everything below assumes **Omnigent 0.23.0**. If a newer release is out by the d
 
 > **Before you arrive (15 minutes):**
 > 1. Clone the workshop repo: `git clone https://github.com/jon-bown/omnigent-odsc-ai-work-summit.git`
-> 2. Install Omnigent and set up a model provider: follow [Module 2, Lab 1](../omnigent/labs/01-install-and-setup.md) (needs `uv`, `tmux`, Python 3.12+, and Claude Code signed in).
+> 2. Install Omnigent and set up a model provider: follow [Module 2, Lab 1](../omnigent/labs/01-install-and-setup.md) (needs `uv`, Python 3.12+, `tmux` for native harnesses, and **a coding agent you already use**, signed in. I'll demo with Claude Code, and any harness Omnigent supports works: see `omnigent/bring-your-own-harness.md`).
 > 3. Self-check, from the repo root:
 >    ```bash
 >    ./worktrees/scripts/setup-sandbox.sh
@@ -58,6 +58,8 @@ Screen setup: **terminal on the left, web UI on the right** (http://127.0.0.1:67
 ## Module 2: Omnigent (13 min)
 
 **Say:** a meta-harness doesn't replace Claude Code or Codex. It launches them and keeps sessions, policy, and cost in one place. An agent is a YAML file.
+
+**Also say, early:** "I'm demoing on Claude Code and the Claude Agent SDK, because that's what I use. Use whatever your team uses. The harness is one line in each agent file, and everything else here works around it." Point at [`omnigent/bring-your-own-harness.md`](../omnigent/bring-your-own-harness.md). Attendees on other harnesses should run `check-agent.sh` on their copies before Lab 2.
 
 **On the sandbox slide, say exactly this:** "Omnigent can sandbox an agent. With worktrees it's not usable yet: a worktree's git data lives in the main checkout, outside the sandbox, so a sandboxed agent can't commit. The workshop agents run unsandboxed, and Module 3's policies do the guarding."
 

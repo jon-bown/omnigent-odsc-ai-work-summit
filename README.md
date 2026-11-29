@@ -17,6 +17,8 @@ The workshop covers two tools that address this:
 | **Git worktrees** | Each agent gets its own branch *and* its own working directory, so parallel runs never collide on the same files. Worktrees have been in Git since 2015 (v2.5). They became much more useful once several agents started working on one codebase at the same time, each acting like a separate chat session off the same branch. |
 | **[Omnigent](https://github.com/omnigent-ai/omnigent)** | An open-source (Apache 2.0) meta-harness from Databricks that sits above the individual coding agents and keeps policies, sessions, and review in one place across every harness. |
 
+> **Your coding agent, not ours.** The live demos run on Claude Code and the Claude Agent SDK because that's what the presenter uses. Nothing in the workshop depends on it: each agent names its harness on one line, and the worktrees, sessions, policies, and review around it work the same for Codex, OpenCode, Pi, or the agent your team built. [Bring your own harness](omnigent/bring-your-own-harness.md) shows the swap.
+
 ## What you'll do
 
 1. Start from a shared repository.
@@ -48,6 +50,7 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 │   └── scripts/               ← sandbox repo + worktree helpers
 ├── omnigent/                  ← Module 2: Omnigent, the CLI, and agents as code
 │   ├── README.md              ← concepts: meta-harness, harness families, agent YAML
+│   ├── bring-your-own-harness.md ← swap the demo's Claude harnesses for yours
 │   ├── agent-parameters.md    ← model, reasoning effort, auth, sub-agents, …
 │   ├── command-guide.md       ← every CLI command and flag, grouped by task
 │   ├── cheatsheet.md          ← CLI and YAML reference
@@ -89,7 +92,7 @@ You'll need:
 - **Python 3** with `pytest` (the practice repo is a tiny Python project)
 - **bash** or **zsh** (macOS, Linux, or WSL on Windows)
 - **[Omnigent](https://github.com/omnigent-ai/omnigent)** 0.23+ and **`tmux`**: see [Module 2, Lab 1](omnigent/labs/01-install-and-setup.md)
-- **Claude Code** installed and signed in; **Codex CLI** too if you can (Lab 4 has a fallback if not)
+- **A coding agent you already use**, installed and signed in: Claude Code, Codex, OpenCode, Pi, or any other harness Omnigent supports (or just a model provider for a headless harness). The demos use Claude Code, plus Codex where it's installed. That's the presenter's choice, not a requirement: see [Bring your own harness](omnigent/bring-your-own-harness.md).
 - A GitHub account and the [`gh` CLI](https://cli.github.com/) for the PR review step
 
 Then do the quick self-check:
@@ -100,6 +103,8 @@ cd omnigent-odsc-ai-work-summit
 ./worktrees/scripts/setup-sandbox.sh      # builds a throwaway practice repo
 ./omnigent/scripts/check-agent.sh omnigent/agents/*.yaml omnigent/agents/examples/*.yaml omnigent/agents/examples/*/
 omnigent run omnigent/agents/hello.yaml -p "Reply with exactly: hello from omnigent" < /dev/null
+# not using Claude? run the same check on yours, for example --harness codex or --harness pi:
+omnigent run --harness <your-harness> -p "Reply with exactly: hello from omnigent" < /dev/null
 ```
 
 If the sandbox prints a worktree list, every agent shows `✓`, and the last command prints `hello from omnigent`, you're ready.

@@ -5,6 +5,8 @@
 
 You'll use [`../agents/homegrown-guarded/`](../agents/homegrown-guarded/): the home-grown issue fixer from Module 2, now with policies. Read its `config.yaml` first; it's short.
 
+> **On a different harness?** The agent runs on the demo's `claude-sdk` with Sonnet. To use yours, copy it and change the harness and model ([Bring your own harness §2](../../omnigent/bring-your-own-harness.md#2-swap-a-harness-four-things-to-change)). Pick a **headless** harness (`codex`, `pi`, …), and a model that costs enough per fix to pass the $0.05 warning, or lower `ask_thresholds_usd`. The policies themselves don't change. This lab was only run on `claude-sdk`, so rehearse it on yours first.
+
 > **Run this interactively, and keep the web UI open** at http://127.0.0.1:6767. Approvals don't work in a headless `-p` run: the waiting action ends up denied.
 
 ## 1. A sandbox with a remote

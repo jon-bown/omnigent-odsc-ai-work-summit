@@ -8,6 +8,7 @@ prompt: |
   Answer in one or two sentences.
 
 executor:
+  # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
   harness: claude-sdk   # Claude Agent SDK, run headless inside Omnigent
   # model: omitted on purpose, so Omnigent uses the default provider you
   # picked in `omnigent setup` (see `omnigent config list`).

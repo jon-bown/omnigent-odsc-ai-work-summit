@@ -65,6 +65,18 @@ Total cost of these tests: about **$3.10** across 16 sessions (the spike, polly'
 | Server level: `policies:` in `omnigent server -c config.yaml` | 🟡 | found in the source (`parse_default_policies`); not run |
 | Sharing a session with a second viewer | ⬜ | rehearse |
 
+## Bringing your own harness
+
+| Claim | Status | Evidence |
+| --- | --- | --- |
+| Omnigent's loader accepts a harness with a model it can't run | ✅ (a trap) | `harness: codex` + `model: claude-sonnet-5-5` loads with no error |
+| `check-agent.sh` flags that, using Omnigent's own `model_family_mismatch` rule | ✅ | `harness 'codex' only runs codex-compatible models (id naming 'gpt', 'codex', 'glm', or 'kimi'); got 'claude-sonnet-5-5'` |
+| `check-agent.sh` says when a harness can't run on this machine (from the local server's host report) | ✅ | `codex`, `codex-native`, `opencode-native`, `pi`: "its CLI isn't installed"; skipped with a note when no server is running, or with `OMNI_CHECK_READINESS=0` |
+| `omnigent run --harness <id> -p "…"` works with no agent file (the harness-neutral self-check) | ✅ | `--harness claude-sdk` printed `hello from omnigent`; `--harness codex` failed clearly: `harness 'codex' is not configured on host … run omni setup` |
+| The Lab 3 agent's harness-neutral tool wording still works on `claude-sdk` | ✅ | it called `sys_os_shell` first try, with no failed `Bash` attempt ($0.044) |
+| Adding the "demo choice" note to every agent config changes nothing | ✅ | all 13 agents parse identically before and after |
+| Any non-Claude harness running a workshop lab | ⬜ | only Claude is installed on the test machine |
+
 ## Module 4: review and merge
 
 | Claim | Status | Evidence |

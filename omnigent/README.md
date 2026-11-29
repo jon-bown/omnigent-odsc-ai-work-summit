@@ -85,6 +85,8 @@ Every harness ID falls into one of two families. The difference matters for setu
 | Feels like | Using Claude Code or Codex as usual, but tracked | A custom agent defined by your YAML |
 | Approval prompts | The vendor's own, in its TUI (mirrored to the web UI where the harness supports it) | Omnigent's |
 
+Any of these can run the workshop. The demos use Claude Code (native) and the Claude Agent SDK (headless) because that's what the presenter uses; see [Bring your own harness](bring-your-own-harness.md) to use yours.
+
 The launcher shortcuts map onto these: `omnigent claude` is `claude-native`, `omnigent codex` is `codex-native`. In an agent file you name the harness explicitly. Run `omnigent --help` for the full list of launchers, and see the [harness table in the upstream spec](https://github.com/omnigent-ai/omnigent/blob/main/docs/AGENT_YAML_SPEC.md#executor) for every ID.
 
 ## 4. Agents as code
@@ -118,6 +120,8 @@ The workshop's three agents live in [`agents/`](agents/). They share one instruc
 | [`codex.yaml`](agents/codex.yaml) | `codex-native` | the team on Codex | 2: discount codes |
 | [`homegrown.yaml`](agents/homegrown.yaml) | `claude-sdk` | the in-house tool | 3: money formatting |
 | [`hello.yaml`](agents/hello.yaml) | `claude-sdk` | — (smoke test) | — |
+
+These are the **demo's** harnesses: the presenter's choice, and one example of mixing several. Use yours instead, or run all three issues on the one harness you have. [Bring your own harness](bring-your-own-harness.md) covers what to change alongside the harness line (the model, the reasoning effort, and what the harness needs installed).
 
 Changing harnesses, models, or rules is now a diff in a pull request, not a setting someone changed on their laptop.
 

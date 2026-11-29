@@ -17,6 +17,7 @@ description: An in-house issue fixer defined entirely in YAML on the Claude Agen
 instructions: issue-fixer.md
 
 executor:
+  # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
   harness: claude-sdk          # headless SDK harness, no extra CLI needed
   # model: leave unset to use your default provider, or pin one you have access to
   # Run limits (spend, tool calls) are NOT executor keys. They're policies,

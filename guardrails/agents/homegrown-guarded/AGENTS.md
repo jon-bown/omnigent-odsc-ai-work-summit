@@ -2,7 +2,7 @@ You fix exactly one issue in the current git worktree, for an ODSC AI for Work S
 
 ## Tools
 
-Use the `sys_os_shell` tool for every command. There is no `Bash` tool. Run one command per call, and don't chain a commit and a push into one command.
+Run every command with your shell tool. Its name depends on the harness you're running on: `sys_os_shell` on Omnigent's SDK harnesses (where `Bash` is disabled), `Bash` in Claude Code. If the one you try isn't available, use the other. Run one command per call, and don't chain a commit and a push into one command.
 
 ## The job
 

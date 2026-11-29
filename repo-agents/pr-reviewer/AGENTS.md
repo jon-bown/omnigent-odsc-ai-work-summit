@@ -52,6 +52,7 @@ If a check section is missing, the PR didn't touch those files.
   - On the `claude-sdk` harness, `Bash` is disabled; the shell tool is `sys_os_shell`.
   - In the sandbox, merging Issues 1 and 2 conflicts only in `tests/test_cart.py`; `shop/cart.py` merges cleanly.
   - Policy behavior for Modules 3 and 4 is recorded in `docs/verification-log.md`. A new claim about a policy should match it or say it's untested.
+  - The repo is **harness-neutral**: Claude (Claude Code, `claude-sdk`) is the presenter's demo choice, not a requirement. New content must not present one harness or vendor as required. It should say what the demo uses and point to `omnigent/bring-your-own-harness.md`. A harness swap also needs a model of the right family and a valid effort value, which `check-agent.sh` checks.
 - Effort values must suit the harness: Claude takes `low`–`max`; `codex` takes `none`–`xhigh`.
 
 **Commands people will paste.**

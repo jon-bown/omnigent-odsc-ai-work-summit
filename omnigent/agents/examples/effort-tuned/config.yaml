@@ -22,6 +22,7 @@ executor:
   reasoning_effort: high         # claude harnesses: low | medium | high | xhigh | max
   context_window: 200000         # optional; only for models Omnigent can't look up
   config:
+    # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
     harness: claude-sdk          # in a bundle, the harness goes under executor.config
 
 params:                          # typed inputs the agent's tools and skills can read

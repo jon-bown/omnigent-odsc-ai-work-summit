@@ -24,6 +24,7 @@ executor:
   model: claude-sonnet-5-5
   reasoning_effort: high
   config:
+    # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
     harness: claude-sdk
   # Cross-vendor reviewer instead (needs the Codex CLI and `codex login`):
   #   reasoning_effort: high

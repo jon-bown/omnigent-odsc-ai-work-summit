@@ -145,6 +145,8 @@ What we saw live, in an interactive session pushing to a local `origin`:
 | **`ask_timeout` didn't end an interactive wait.** | With `ask_timeout: 600`, an unanswered push approval in an interactive session was still waiting after 13 minutes. The action didn't run, which is safe, but the agent sat there. | Answer every approval. Don't rely on the timeout to tidy up. |
 | **Dollar amounts round to cents** in the warning text. | A $0.001 threshold reads "$0.00 passed the $0.00 warning threshold". | Use thresholds of at least a few cents. |
 
+Policies are evaluated by Omnigent, not by the harness, so the same YAML applies to Claude Code, Codex, or your own agent. `blast_radius` recognizes many harnesses' shell tools by name (`Bash`, `Shell`, `sys_os_shell`, `shell`, `terminal`, `developer__shell`). But everything in this module was observed on `claude-sdk` and `claude-native` only. See [Bring your own harness §5](../omnigent/bring-your-own-harness.md#5-what-has-been-verified).
+
 ## 7. Other policies worth knowing
 
 All ship with Omnigent. None were exercised for this module.

@@ -4,6 +4,8 @@
 
 **Lab numbers:** your outline numbers the labs by slide (Lab 1–4). The repo numbers them within each module, so outline **Lab 2** is Module 2's `03-first-agent.md` (steps 1–6), outline **Lab 3** is Module 3's only lab, and outline **Lab 4** is Module 4's only lab. Below, "Lab N" means the outline's number.
 
+**Harness:** you demo on Claude: Claude Code (`claude-native`) and the Claude Agent SDK (`claude-sdk`), with Codex where installed. Present it as *your* choice. Every slide and lab works with the attendee's own harness ([Bring your own harness](../omnigent/bring-your-own-harness.md)).
+
 **Format:** about 51 minutes, four modules, four labs. Attendees install Omnigent **before** the session (Module 2, Lab 1 is pre-work).
 
 **The rule for the live path:** in the room, attendees run only the labs marked **Live**. Everything else in the repo is take-home: deeper labs, references, and the repo agents.
@@ -36,7 +38,7 @@
 | --- | --- | --- |
 | Section divider | — | — |
 | What a meta-harness is | your `01-omnigent-architecture.png` | [`omnigent/README.md` §1–3](../omnigent/README.md#1-what-a-meta-harness-is) |
-| Agents and harnesses as config | a short snippet | [`omnigent/agents/hello.yaml`](../omnigent/agents/hello.yaml) or the explainer from Lab 3 |
+| Agents and harnesses as config | a short snippet; the harness is one line, so "bring your own" | [`omnigent/agents/hello.yaml`](../omnigent/agents/hello.yaml) or the explainer from Lab 3; [Bring your own harness](../omnigent/bring-your-own-harness.md) |
 | Sessions and the sandbox | sessions belong to the server; the sandbox | sessions: [Module 2's CLI tour](../omnigent/labs/02-cli-tour.md). Sandbox: [§5](../omnigent/README.md#5-why-sandbox-none). **Present it as "supported, but not with worktrees today"**: sandboxed agents can't commit from a worktree, and sandboxed `claude-sdk` failed to start on macOS. |
 | **Lab 2 (live, ~7 min)** | run a task, then switch harness with a one-line change | [`omnigent/labs/03-first-agent.md`](../omnigent/labs/03-first-agent.md), **steps 1–6 only**: write the explainer, validate, run on `claude-sdk`, change one line to `claude-native`, run again |
 | Checkpoint | the same task on two harnesses | both sessions show in the web UI under one agent name, with different harnesses |

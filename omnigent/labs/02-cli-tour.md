@@ -1,6 +1,6 @@
 # Lab 2: CLI tour
 
-**Goal:** Use Claude Code *through* Omnigent inside a worktree, then find, resume, export, and cost that session from the CLI.
+**Goal:** Use a coding agent *through* Omnigent inside a worktree, then find, resume, export, and cost that session from the CLI. The demo uses Claude Code; use whichever agent you have.
 **Time:** ~10 minutes.
 
 Start from a fresh sandbox. Module 1's labs merge and clean up their branches, so its sandbox won't have the worktree this lab needs. Run this **from the repo root**:
@@ -20,10 +20,10 @@ Go into the worktree and start Claude Code through Omnigent:
 
 ```bash
 cd ~/odsc-worktrees-sandbox/shop-api-worktrees/agent-issue-1-negative-qty
-omnigent claude
+omnigent claude          # or your agent's launcher: omnigent codex, omnigent opencode, omnigent pi, …
 ```
 
-It's the normal Claude Code TUI. Ask it something harmless:
+It's the normal Claude Code TUI (or your agent's own). Ask it something harmless:
 
 > What's in this directory, and which issue files exist? Don't change anything.
 
