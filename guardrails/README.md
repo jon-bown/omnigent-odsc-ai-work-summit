@@ -13,7 +13,7 @@ By the end you'll be able to:
 
 **Time:** about 20 minutes: 10 of concepts and demo, 8 of lab.
 
-> **Every behavior in this module was run against Omnigent 0.23.0** (see the [verification log](../docs/verification-log.md)). Where something wasn't verified, the text says so. Omnigent is in alpha and policies are changing fast; re-check on the release you teach with.
+> **The behaviors described as "what we saw" were run against Omnigent 0.23.0** (see the [verification log](../docs/verification-log.md)). Everything else, including the session and server levels, the other phases, and §7, comes from Omnigent's source and documentation, and is marked as not exercised. Omnigent is in alpha and policies are changing fast; re-check on the release you teach with.
 
 ---
 
@@ -50,9 +50,9 @@ The points it can run at (its **phases**):
 | --- | --- | --- |
 | `request` | a new message arrives, before the model runs | a spend cap checks the cost so far |
 | `tool_call` | before each tool runs | the push gate checks the shell command |
-| `tool_result` | after a tool runs, before the model sees the result | redact secrets from output |
-| `response` | before the reply is shown | block a reply that leaks data |
-| `llm_request` / `llm_response` | around each model call | route trivial work to a cheaper model |
+| `tool_result` | after a tool runs, before the model sees the result | redact secrets from output (not exercised) |
+| `response` | before the reply is shown | block a reply that leaks data (not exercised) |
+| `llm_request` / `llm_response` | around each model call | route trivial work to a cheaper model (not exercised) |
 
 ## 3. Three places to set one
 
@@ -131,7 +131,7 @@ What we saw live, in an interactive session pushing to a local `origin`:
 | | What | Who |
 | --- | --- | --- |
 | **Demo: fan-out with a dispatch cap** | polly on all three issues, capped at 2 workers per wave: the third waits for the next wave | you, on screen (see the [facilitator guide](../docs/facilitator-guide.md#module-3-demo-fan-out-with-a-cap)) |
-| **[Lab 3: Guardrails, live](labs/01-guardrails-live.md)** | one guarded agent on Issue 3: trip the spend warning, then approve (or refuse) its push | every attendee, ~8 min, about $0.05–0.15 each |
+| **[Lab 3: Guardrails, live](labs/01-guardrails-live.md)** | one guarded agent on Issue 3: trip the spend warning, then approve (or refuse) its push | every attendee, ~8 min, an estimated $0.10–0.30 each |
 | **Demo: shared session** | open the lab session from a second browser so a "product" or "security" reviewer can follow along | you, on screen (rehearse first) |
 
 ## 6. Current limits: read before you promise anything

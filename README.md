@@ -22,12 +22,12 @@ The workshop covers two tools that address this:
 1. Start from a shared repository.
 2. Create a **worktree per issue**.
 3. Run each issue through **Omnigent** with a different harness, configured as code.
-4. Launch all three in parallel under policies that:
+4. Put agents under policies that:
    - **limit spend**
-   - **cap how many agents run at once**
+   - **cap how many workers an orchestrator starts at once**
    - **require human approval before any push**
-5. Trigger each policy live.
-6. Review and merge the resulting pull requests.
+5. Trigger each policy live (the dispatch cap in a fan-out demo, the others in your own lab).
+6. Cross-review and merge the resulting branches, locally (a GitHub PR version is shown too).
 
 You'll leave with a demo repository, policy examples, and a practical sense of how Omnigent fits into your development workflow.
 

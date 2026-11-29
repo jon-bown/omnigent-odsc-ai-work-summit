@@ -6,7 +6,7 @@
 #   tool_cap       at most 60 tool calls in a session
 #
 # Sonnet, not Haiku, on purpose: on Haiku the whole lab costs under a cent,
-# so a $0.05 warning never fires. On Sonnet a fix costs roughly $0.10-0.20.
+# so a $0.05 warning never fires. On Sonnet a fix should cost an estimated $0.10-0.30.
 #
 # Format: a bundle (this folder), because guardrails, ask_timeout, and
 # reasoning_effort are only verified in this format (see guardrails/README.md).

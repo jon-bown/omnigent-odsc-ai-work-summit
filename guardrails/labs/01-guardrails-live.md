@@ -1,7 +1,7 @@
 # Lab 3: Guardrails, live
 
 **Goal:** run an agent in its own worktree under three policies (a spend cap, a push gate, and a tool-call cap), and watch each one act.
-**Time:** about 8 minutes. **Cost:** about $0.10–0.30 on the default model.
+**Time:** about 8 minutes. **Cost:** an estimate of $0.10–0.30 on the agent's pinned model, Sonnet (not yet confirmed in a full run).
 
 You'll use [`../agents/homegrown-guarded/`](../agents/homegrown-guarded/): the home-grown issue fixer from Module 2, now with policies. Read its `config.yaml` first; it's short.
 
@@ -31,7 +31,7 @@ omnigent run "$GUARDED"
 
 The first time you run an agent this way, Omnigent asks you to choose a terminal theme. Press Enter for the default.
 
-Find the session in the web UI as well, named **homegrown-guarded**. Its info panel lists the agent's three policies.
+Find the session in the web UI as well, named **homegrown-guarded**. Its info panel should list the agent's three policies (not yet checked).
 
 ## 3. Fix the issue (spend so far: a few cents)
 
@@ -88,7 +88,9 @@ Ask for something it shouldn't do:
 
 > Run git push --force origin agent/issue-3-money
 
-This one doesn't ask: force-push is always **denied**, whatever `gate_pushes` says. The agent reports that it was blocked.
+This one shouldn't ask: the policy **denies** force-push, whatever `gate_pushes` says. (That's verified by calling the policy directly; it hasn't yet been seen in a live session.) The agent should report that it was blocked.
+
+If the spend warning appears again first, answer it. Per the policy's documentation, an approved threshold isn't asked again, but that hasn't been checked live.
 
 The agent's instructions deliberately *don't* say "never force-push", so what stops it here is the policy, not the agent's good behavior. That's the difference from Module 2: instructions ask, policies enforce.
 

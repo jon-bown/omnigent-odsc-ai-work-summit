@@ -1,5 +1,7 @@
 # Facilitator guide
 
+*Lab numbers here follow the slide outline (Lab 1–4), not the repo's per-module file numbers; see the [workshop plan](workshop-plan.md).*
+
 *For whoever presents the ODSC AI for Work Summit workshop. Read with the [workshop plan](workshop-plan.md) (what's on each slide) and the [verification log](verification-log.md) (what's proven).*
 
 Everything below assumes **Omnigent 0.23.0**. If a newer release is out by the day, rehearse on it, because policy behavior is the part most likely to change.
@@ -33,6 +35,7 @@ Run every live lab and every demo end to end, on the machine and network you'll 
 ```bash
 cd ~/path/to/omnigent-odsc-ai-work-summit
 git pull
+export PATH="$PWD/worktrees/scripts:$PWD/omnigent/scripts:$PWD/guardrails/scripts:$PWD/review/scripts:$PATH"
 omnigent --version                     # the version you rehearsed on
 omnigent start                         # server + host up, web UI opens
 omnigent server status && omnigent host status
@@ -58,7 +61,7 @@ Screen setup: **terminal on the left, web UI on the right** (http://127.0.0.1:67
 
 **On the sandbox slide, say exactly this:** "Omnigent can sandbox an agent. With worktrees it's not usable yet: a worktree's git data lives in the main checkout, outside the sandbox, so a sandboxed agent can't commit. The workshop agents run unsandboxed, and Module 3's policies do the guarding."
 
-**Lab 2, live (~7 min):** [`omnigent/labs/03-first-agent.md`](../omnigent/labs/03-first-agent.md), **steps 1–6**. The moment to point at: step 6, where one line changes `claude-sdk` to `claude-native`, and both sessions appear in the web UI under the same agent name.
+**Lab 2, live (~7 min; the repo's Module 2 `03-first-agent.md`):** [`omnigent/labs/03-first-agent.md`](../omnigent/labs/03-first-agent.md), **steps 1–6**. The moment to point at: step 6, where one line changes `claude-sdk` to `claude-native`, and both sessions appear in the web UI under the same agent name.
 
 **If Omnigent won't start for someone:** `omnigent stop && omnigent start`. If a session mentions HTTP 401 or stale hosts, the same fix applies. Pair them with a neighbor rather than debugging live.
 

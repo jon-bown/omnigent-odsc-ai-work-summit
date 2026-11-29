@@ -10,9 +10,14 @@
 # get the reviewer to run anything.
 #
 # Cross-review means a DIFFERENT model or vendor from the one that wrote the
-# code. The workshop's implementers default to your Claude provider, so this
-# reviewer pins a different Claude model. For a cross-vendor review, switch
-# to Codex (needs the Codex CLI and `codex login`):
+# code. This reviewer defaults to claude-sonnet-5-5, which is the SAME model
+# as Module 3's homegrown-guarded agent. So for a branch an agent wrote, pick a
+# different model per run:
+#   review-branch.sh --model claude-opus-5-5 agent/issue-3-money
+# (The lab's seeded branches are written by a script, not a model, so the
+# default is fine there.)
+# For a cross-vendor review, switch to Codex (UNTESTED: no Codex on the test
+# machine; needs the Codex CLI and `codex login`):
 #   remove `model:`, set config.harness: codex, and keep reasoning_effort: medium
 
 spec_version: 1

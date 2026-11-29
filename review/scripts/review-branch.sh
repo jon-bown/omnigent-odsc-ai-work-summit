@@ -10,6 +10,12 @@
 # Usage (from inside the sandbox repo or any of its worktrees):
 #   review-branch.sh agent/issue-1-negative-qty
 #   review-branch.sh --all                 every agent/* branch not yet merged into main
+#   review-branch.sh --model claude-opus-5-5 --all
+#                                          review on a different model from the one that
+#                                          wrote the code (default: branch-reviewer's model)
+#
+# It RUNS the branch's tests on your machine, unsandboxed. Only review branches
+# whose code you'd be willing to run yourself (the seeded ones, or your own agents').
 #
 # Exit status: 0 when every reviewed branch is ✅ or 💬, 1 if any is ⛔.
 
@@ -19,6 +25,12 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AGENT="$(cd "$HERE/../agents/branch-reviewer" && pwd)"
 command -v omnigent >/dev/null || { echo "error: omnigent is not on PATH" >&2; exit 2; }
 ROOT="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"   # the main checkout
+
+MODEL=""
+if [[ "${1:-}" == "--model" ]]; then
+  MODEL="${2:?--model needs a value}"; shift 2
+  [[ "$MODEL" =~ ^[A-Za-z0-9][A-Za-z0-9._:/-]*$ ]] || { echo "error: --model must be a plain model id" >&2; exit 2; }
+fi
 
 # A newline-separated list (portable to macOS's bash 3.2: no mapfile, no empty arrays).
 if [[ "${1:-}" == "--all" ]]; then
@@ -65,7 +77,7 @@ while read -r BR; do
 $ISSUE
 === END ISSUE ===
 
-=== BEGIN TEST RESULT (trusted: run by the wrapper) ===
+=== BEGIN TEST RESULT (run by the wrapper, not the branch; but the branch's own code and tests produced this output) ===
 $TESTS
 === END TEST RESULT ===
 
@@ -79,8 +91,8 @@ $FILES
 
 Reply in your required format."
 
-  echo "→ reviewing $BR" >&2
-  OUT="$(cd "$ROOT" && OMNIGENT_HEADLESS_TIMEOUT_S=600 omnigent run "$AGENT" -p "$MESSAGE" < /dev/null 2>&1 || true)"
+  echo "→ reviewing $BR${MODEL:+ on $MODEL}" >&2
+  OUT="$(cd "$ROOT" && OMNIGENT_HEADLESS_TIMEOUT_S=600 omnigent run "$AGENT" ${MODEL:+--model "$MODEL"} -p "$MESSAGE" < /dev/null 2>&1 || true)"
   REVIEW="$(awk 'found { print; next } /## Review:/ { sub(/.*## Review:/, "## Review:"); print; found = 1 }' <<<"$OUT")"
   if [[ -z "$REVIEW" ]]; then
     echo "error: no review came back for $BR. Last output:" >&2; tail -15 <<<"$OUT" >&2; status=1; continue

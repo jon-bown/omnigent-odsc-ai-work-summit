@@ -78,6 +78,7 @@ Total cost of these tests: about **$3.10** across 16 sessions (the spike, polly'
 | …and rejects a flawed one, exiting 1 | ✅ | planted flaws: ⛔ Not ready, 23s, exit 1, all three flaws found |
 | …and catches a real gap | ✅ | it rejected my own first Issue 3 reference fix for missing the required rounding test; fixed, then ✅ |
 | `review-branch.sh --all` reviews every unmerged `agent/*` branch | ✅ | 3 reviews in 66s |
+| `review-branch.sh --model <m>` reviews on that model | ✅ | `--model claude-haiku-5-5`: the session recorded only `claude-haiku-5-5` ($0.003); a malformed value is rejected |
 | The scripts work in macOS's built-in bash 3.2 | ✅ | run with `/bin/bash` 3.2.57 |
 | Cross-vendor review (Codex as reviewer) | ⬜ | no Codex on the test machine |
 

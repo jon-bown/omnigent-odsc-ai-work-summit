@@ -254,7 +254,7 @@ Three things to know before you point polly at a real repository:
 | | What polly does | Why it matters |
 | --- | --- | --- |
 | **Worktree location** | Inside the repo, in `.worktrees/`, hidden through `.git/info/exclude` | Different from Module 1's sibling layout. `.git/info/exclude` applies to your clone only, so other tools and other clones still see the folders. |
-| **Pushes** | Her bundled `blast_radius` guardrail has `gate_pushes: false`. Force-push, `rm -rf /`, and hard-resets to a remote are **denied**, but plain `git push` and `gh pr merge` are **not gated**. | With a remote configured, nothing in her guardrails stops her workers from pushing branches or opening PRs without asking. (This comes from her config, not from a live run with a remote.) Module 3 changes that. |
+| **Pushes** | Her bundled `blast_radius` guardrail has `gate_pushes: false`. Force-push, `rm -rf /`, and hard-resets to a remote are **denied**, but plain `git push` and `gh pr merge` are **not gated**. | With a remote configured, nothing in her guardrails stops her workers from pushing branches or opening PRs without asking. (This comes from her config, not from a live run with a remote.) Turning on her push gate isn't a fix yet: ask policies stop her native workers instead of waiting (Module 3 §6). |
 | **Fan-out** | `spawn_bounds` caps her at 6 dispatches per turn | A built-in concurrency limit: work goes out in waves, not as an unbounded fleet. |
 
 These guardrails live in her config, so you can change them. [`scripts/copy-bundled-agent.sh`](scripts/copy-bundled-agent.sh) copies polly out of your installed Omnigent so you can, for example, require approval before every push. Lab 5 walks through it.
@@ -290,4 +290,4 @@ The one-page reference is in the **[cheatsheet](cheatsheet.md)**. Every command 
 
 ---
 
-**Next:** [Module 3: Putting them together, with guardrails](../guardrails/README.md) adds policies to cap spend, cap how many workers start at once, and require approval before any push, and triggers each one live. Then you launch all three together and trigger each policy live.
+**Next:** [Module 3: Putting them together, with guardrails](../guardrails/README.md) adds policies to cap spend, cap how many workers start at once, and require approval before any push, and triggers each one live.

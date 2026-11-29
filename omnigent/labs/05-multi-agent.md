@@ -222,7 +222,7 @@ git commit -m 'Issue 1: fix'                     ALLOW              ALLOW
 python3 -m pytest -q                             ALLOW              ALLOW
 ```
 
-Your edit turned the two outward-facing actions, pushing and merging, from **ALLOW** into **ASK**. Force-push is denied either way, and local work is never slowed down. In Omnigent's policy model an ASK parks the action until you approve it. We verified the decision above, but we haven't watched the approval prompt appear in a live polly session. That, plus spend caps and a cap on concurrent agents, is Module 3.
+Your edit turned the two outward-facing actions, pushing and merging, from **ALLOW** into **ASK**. Force-push is denied either way, and local work is never slowed down. In Omnigent's policy model an ASK parks the action until you approve it. We verified the decision above. On polly's native workers an ask policy stops the worker instead of waiting (see the caution above), so Module 3 shows the push gate, the spend cap, and polly's dispatch cap separately, where each one works.
 
 ## Discuss
 

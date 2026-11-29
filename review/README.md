@@ -2,11 +2,11 @@
 
 *Part of the ODSC AI for Work Summit workshop materials. [Back to the main README](../README.md).*
 
-Three agents finished three issues on three branches. Nothing has reached `main` yet, and that's the point: **agents propose, people merge.** This module closes the loop and then zooms out to how a team adopts it.
+Every issue now has its own branch: in the lab, three seeded branches; on a team, one per agent. Nothing has reached `main` yet, and that's the point: **agents propose, people merge.** This module closes the loop and then zooms out to how a team adopts it.
 
 By the end you'll be able to:
 
-- run the review loop: one branch per agent, a cross-review by a different model, a human merge, then worktree cleanup
+- run the review loop: one branch per agent, a cross-review (on a different model from the author's), a human merge, then worktree cleanup
 - resolve the conflict two agents created without seeing each other
 - decide which work is safe to hand to parallel agents
 - plan a path from one laptop to a team setup, and know what product and security leads should ask
@@ -25,7 +25,7 @@ By the end you'll be able to:
 ```
 
 1. **One branch per agent.** Each agent worked in its own worktree on its own `agent/*` branch, so every change arrives as a separate, reviewable unit.
-2. **Cross-review.** A *different* model reviews each branch against its issue's acceptance criteria. If the same model reviews its own work, it tends to agree with itself. The reviewer has no tools, so the code it reads can't get it to run anything.
+2. **Cross-review.** A *different* model reviews each branch against its issue's acceptance criteria. If the same model reviews its own work, it tends to agree with itself. You choose the model per run (`review-branch.sh --model …`), because the reviewer's default, Sonnet, is also Module 3's implementer. The reviewer has no tools, so the code it reads can't get it to run anything. The wrapper does run each branch's **tests** on your machine, so only review branches whose code you'd run anyway.
 3. **A human merges.** The review is advice. You read it and the diff, and you decide. Policies made sure nothing reached the remote without approval; this step makes sure nothing reaches `main` without a person.
 4. **Clean up.** Once a branch is merged, its worktree and branch go: `wt-clean.sh --yes`.
 

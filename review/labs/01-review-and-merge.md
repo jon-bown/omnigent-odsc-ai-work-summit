@@ -5,7 +5,7 @@
 
 ## 1. Start from three finished branches
 
-Your agents from Module 3 may not all have finished. To make sure everyone starts from the same place, seed the sandbox with three known-good agent branches, one worktree each:
+In the live workshop, **everyone seeds**: Module 3 runs one agent on one issue, and polly's demo branches are named `polly/*`, which `review-branch.sh --all` doesn't pick up. Seeding gives everyone the same three `agent/*` branches, one worktree each:
 
 ```bash
 export PATH="$PWD/worktrees/scripts:$PWD/review/scripts:$PATH"   # from this repo's root
@@ -34,7 +34,15 @@ review-branch.sh --all
 For each unmerged `agent/*` branch, the script:
 1. finds its issue file (`agent/issue-1-…` → `issues/001-…md`)
 2. runs `python3 -m pytest -q` on the branch itself
-3. gives the issue, the test result, the diff, and the changed files to [`branch-reviewer`](../agents/branch-reviewer/), a tool-less agent on a different model from the one that wrote the code
+3. gives the issue, the test result, the diff, and the changed files to [`branch-reviewer`](../agents/branch-reviewer/), a separate agent with its own instructions and no tools
+
+The seeded branches were written by a script. When you review a branch **an agent** wrote, make it a real cross-review by picking a different model from the agent's. Module 3's agent uses `claude-sonnet-5-5`, and so does the reviewer by default:
+
+```bash
+review-branch.sh --model claude-opus-5-5 agent/issue-3-money
+```
+
+> `review-branch.sh` **runs each branch's tests on your machine**, unsandboxed. Only review branches whose code you'd be willing to run yourself.
 
 Each review takes about 20–30 seconds and looks like this:
 
