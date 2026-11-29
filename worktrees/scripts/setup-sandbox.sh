@@ -5,15 +5,27 @@
 # giving each issue its own worktree without touching a real codebase.
 #
 # Usage:
-#   ./setup-sandbox.sh [TARGET_DIR]
+#   ./setup-sandbox.sh [--force] [--with-origin] [TARGET_DIR]
 #
 # Default TARGET_DIR is ~/odsc-worktrees-sandbox. Re-running with --force
 # deletes and rebuilds it.
+#
+# --with-origin also creates TARGET_DIR/origin.git, a bare repository on your
+# own disk, and sets it as the sandbox's `origin`. Pushes are then real (so
+# push-approval policies have something to gate) but can never reach GitHub
+# or any other machine. Modules 3 and 4 use it.
 
 set -euo pipefail
 
-FORCE=0
-if [[ "${1:-}" == "--force" ]]; then FORCE=1; shift; fi
+FORCE=0; ORIGIN=0
+while [[ "${1:-}" == --* ]]; do
+  case "$1" in
+    --force)       FORCE=1 ;;
+    --with-origin) ORIGIN=1 ;;
+    *) echo "unknown option: $1 (expected --force or --with-origin)" >&2; exit 2 ;;
+  esac
+  shift
+done
 TARGET="${1:-$HOME/odsc-worktrees-sandbox}"
 REPO="$TARGET/shop-api"
 
@@ -23,7 +35,7 @@ if [[ -e "$TARGET" ]]; then
     rm -rf "$TARGET"
   else
     echo "Sandbox already exists at $TARGET"
-    echo "Re-run with --force to rebuild it:  $0 --force ${1:-}"
+    echo "Re-run with --force to rebuild it:  $0 --force${ORIGIN:+ }$([[ $ORIGIN -eq 1 ]] && echo --with-origin) ${1:-}"
     exit 1
   fi
 fi
@@ -140,6 +152,13 @@ echo "API_KEY=sandbox-not-a-real-key" > .env
 
 git add -A
 git commit -q -m "Initial shop-api skeleton with three open issues"
+
+if [[ $ORIGIN -eq 1 ]]; then
+  git init -q --bare -b main "$TARGET/origin.git"
+  git remote add origin "$TARGET/origin.git"
+  git push -q -u origin main
+  echo "origin: $TARGET/origin.git (a local bare repo: pushes stay on this machine)"
+fi
 
 echo
 echo "✅ Sandbox ready at: $REPO"

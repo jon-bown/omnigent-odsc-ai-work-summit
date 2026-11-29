@@ -75,7 +75,7 @@ Merge in order:
 ```bash
 git merge --no-ff --no-edit agent/issue-3-money          # touches format.py only: clean
 git merge --no-ff --no-edit agent/issue-1-negative-qty   # touches cart.py: clean
-git merge --no-ff --no-edit agent/issue-2-discounts      # also touches cart.py: likely conflict
+git merge --no-ff --no-edit agent/issue-2-discounts      # also touches cart.py and the tests: likely conflict
 ```
 
 If Issue 2 conflicts, you have two good options:

@@ -45,6 +45,13 @@ If a check section is missing, the PR didn't touch those files.
   - `--harness <native>` can't be combined with an agent file.
   - The workshop agents use `sandbox: none`: sandboxed agents can't commit from a worktree, and sandboxed `claude-sdk` fails on macOS.
   - Polly's bundled `blast_radius` has `gate_pushes: false`.
+  - Policy approvals (`ask`) don't work in headless `-p` runs: the waiting action ends up denied. Guarded agents must run interactively.
+  - On polly's native Claude Code workers, an `ask` policy stops the worker (`PreToolUse:Bash hook error`) instead of waiting. Don't document an ask policy on native workers as working.
+  - `spawn_bounds` caps dispatches per orchestrator turn. Nothing caps separate sessions, and a sub-agent's `max_sessions` is only a hint to the lead, not enforced.
+  - `cost_budget` is checked when a message arrives and between tool calls in a long turn; a short one-turn run can finish past a threshold unchecked.
+  - On the `claude-sdk` harness, `Bash` is disabled; the shell tool is `sys_os_shell`.
+  - In the sandbox, merging Issues 1 and 2 conflicts only in `tests/test_cart.py`; `shop/cart.py` merges cleanly.
+  - Policy behavior for Modules 3 and 4 is recorded in `docs/verification-log.md`. A new claim about a policy should match it or say it's untested.
 - Effort values must suit the harness: Claude takes `low`–`max`; `codex` takes `none`–`xhigh`.
 
 **Commands people will paste.**

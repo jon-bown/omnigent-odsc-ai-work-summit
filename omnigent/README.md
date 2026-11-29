@@ -290,4 +290,4 @@ The one-page reference is in the **[cheatsheet](cheatsheet.md)**. Every command 
 
 ---
 
-**Next:** Module 3 (coming soon) adds policies to these same three files to cap spend, limit how many agents run at once, and require approval before any push. Then you launch all three together and trigger each policy live.
+**Next:** [Module 3: Putting them together, with guardrails](../guardrails/README.md) adds policies to cap spend, cap how many workers start at once, and require approval before any push, and triggers each one live. Then you launch all three together and trigger each policy live.

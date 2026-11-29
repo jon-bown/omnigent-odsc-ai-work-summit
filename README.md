@@ -55,6 +55,17 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 │   │   └── examples/          ← pinned models, per-role models, reasoning effort, side-by-side agents
 │   ├── labs/                  ← install, CLI tour, first agent, agent per issue, polly & debby
 │   └── scripts/               ← check-agent.sh (validate agents), copy-bundled-agent.sh (customize polly/debby), omni-python.sh
+├── guardrails/                ← Module 3: policies as code (spend cap, dispatch cap, push gate)
+│   ├── README.md              ← levels, decisions, the three policies, current limits
+│   ├── agents/                ← homegrown-guarded: the Lab 3 agent
+│   ├── labs/                  ← Lab 3: guardrails, live
+│   └── scripts/               ← make-polly-capped.sh (the fan-out demo)
+├── review/                    ← Module 4: review, merge, and next steps
+│   ├── README.md              ← review loop, parallel-safety checklist, adoption path, questions for leads
+│   ├── agents/                ← branch-reviewer: tool-less cross-review of a local branch
+│   ├── labs/                  ← Lab 4: review and merge
+│   └── scripts/               ← seed-agent-branches.sh, review-branch.sh
+├── docs/                      ← for the presenter: plan, facilitator guide, verification log
 └── repo-agents/               ← agents that maintain THIS repo
     ├── README.md              ← how both agents work, and how to use them
     ├── pr-reviewer/           ← reviews PRs against the workshop's conventions (different model + prompt)
@@ -65,9 +76,10 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 
 [`repo-agents/`](repo-agents/README.md) is a worked example of the workshop's idea applied to the workshop itself. Contributors: run `repo-agents/scripts/install-hooks.sh` once to scan every commit, and `repo-agents/scripts/review-pr.sh <n>` to review a PR.
 
-Coming next:
-
-- Module 3: policies as code (spend limits, concurrency caps, approval before push), triggered live, then review and merge the PRs
+**Presenting, or reviewing the plan?** See [`docs/`](docs/):
+- the [workshop plan](docs/workshop-plan.md): each slide, the live labs, and the repo file behind each
+- the [facilitator guide](docs/facilitator-guide.md): run of show, demo scripts, fallbacks, rehearsal checklist
+- the [verification log](docs/verification-log.md): what was tested for Modules 3 and 4, and how
 
 ## Before the workshop
 
@@ -98,6 +110,10 @@ If the sandbox prints a worktree list, every agent shows `✓`, and the last com
 
 1. 👉 **[Module 1: Git worktrees for parallel coding agents](worktrees/README.md)**
 2. **[Module 2: Omnigent, the CLI, and agents as code](omnigent/README.md)**
+3. **[Module 3: Putting them together, with guardrails](guardrails/README.md)**
+4. **[Module 4: Review and next steps](review/README.md)**
+
+In the workshop itself you run one lab per module (the **live path**): Module 1 Lab 1, Module 2 Lab 3 steps 1–6, Module 3 Lab 3, and Module 4 Lab 4. Everything else is for afterwards.
 
 ---
 

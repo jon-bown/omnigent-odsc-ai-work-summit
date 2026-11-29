@@ -1,0 +1,92 @@
+# Verification log: Modules 3 and 4
+
+*What was tested before Modules 3 and 4 were written, how, and what we saw. Omnigent 0.23.0, macOS, Claude provider only (no Codex), 2026-11-28.*
+
+Every claim in [Module 3](../guardrails/README.md) and [Module 4](../review/README.md) traces to a row here. **✅** means we ran it and saw the result. **🟡** means part of it was verified (the table says which part). **❌** means it doesn't work as you'd expect, and the docs say so. **⬜** means not tested; it's in the [rehearsal checklist](facilitator-guide.md#rehearsal-checklist).
+
+Total cost of these tests: about **$3.10** across 16 sessions (the spike, polly's stopped run, the guarded-agent run, and the branch reviews).
+
+## Spend cap (`cost_budget`)
+
+| Claim | Status | Evidence |
+| --- | --- | --- |
+| A spend warning (`ask_thresholds_usd`) raises an approval | ✅ | Bundle agent, 2nd turn: `budget: Session cost $0.00 passed the $0.00 warning threshold (limit $0.00). Continue?` with `phase: request` |
+| It's checked when a message arrives | ✅ | The same: it fired at the start of turn 2, using turn 1's cost |
+| It's also checked between tool calls in a long turn | ✅ | polly: fired 16s in, `phase: tool_call`, at `$0.59 passed the $0.50 warning threshold (limit $3.00)` |
+| A short one-turn run can finish past the threshold without being checked | ✅ | Haiku, 6 tool calls in one turn, $0.0016–0.0027 against a $0.001 threshold: no warning, in both formats |
+| On an orchestrator it counts the whole session tree, workers included | ✅ | polly's budget gated her Claude Code workers' `Bash` calls |
+| The warning text rounds to cents | ✅ | a $0.001 threshold read "$0.00" |
+| The hard cap (`max_cost_usd`) denies, and suggests `/model` | ⬜ | from the policy's docstring; no run reached a hard cap |
+| `subagent_cost_budget`, `user_daily_cost_budget` | ⬜ | exist in 0.23.0; not run |
+
+## Concurrency (`spawn_bounds`, `max_sessions`)
+
+| Claim | Status | Evidence |
+| --- | --- | --- |
+| `spawn_bounds` denies dispatches past N per turn | ✅ | polly with `max_dispatches_per_turn: 2`: the 3rd `sys_session_send` got `Denied by policy: Exceeded 2 worker dispatches this turn; fan out in waves (collect the running batch before dispatching more).` |
+| polly then sends the third task in a later wave | ⬜ | the run stopped before a second wave (see "native workers" below) |
+| A sub-agent's `max_sessions` limits concurrent sessions | ❌ | parsed and validated, but only used to add `Max concurrent sessions: N` to the tool description the lead reads; no code enforces it |
+| Anything caps separate `omnigent run` sessions | ❌ | no such policy or setting found in 0.23.0 |
+
+## Push gate (`blast_radius`)
+
+| Claim | Status | Evidence |
+| --- | --- | --- |
+| Decisions: push/merge ALLOW→ASK with `gate_pushes: true`; force-push DENY either way; commit and tests ALLOW | ✅ | the policy function called directly (the snippet in Module 2 Lab 5) |
+| In an interactive session, a push waits for approval and nothing is pushed | ✅ | claude-sdk bundle agent against a local bare `origin`: ASK, `origin` had only `main` |
+| Approving lets the push through | ✅ | approved through `POST /v1/sessions/{id}/events` (the call the web UI's button makes); `origin` then had `c6f2ad4 Spike: push gate` |
+| Refusing in the terminal blocks it | ✅ | `n` then Enter: `› refused`; `origin` and the local branch unchanged |
+| A key alone doesn't answer; it needs Enter | ✅ | `n` without Enter just typed into the input box |
+| The gate checks the whole command string | ✅ | the agent chained `echo … && git commit … && git push …`; nothing in it ran until approved |
+| The Lab 3 agent pushes as its own command | ✅ | `homegrown-guarded` ran `git push -u origin agent/issue-3-money` alone, and it was gated |
+| An unanswered approval is refused after `ask_timeout` | ❌ | interactive `homegrown-guarded` with `ask_timeout: 600`: the push approval was still pending after 782s (13 min), `origin` unchanged. (Headless runs are different: there the pending action was denied after about 30s.) |
+| Force-push is denied in a live session | 🟡 | the decision is verified by calling the function; not tried live |
+| The approval card renders in the web UI | ⬜ | we answered through the same API the UI uses, and in the terminal, but didn't look at the browser |
+
+## Limits
+
+| Claim | Status | Evidence |
+| --- | --- | --- |
+| Approvals don't work in headless `-p` runs | ❌ | a pending spend warning resolved as `[Denied by policy: …]` 31s after the turn started, well before its 90s `ask_timeout`; an approval sent afterwards did nothing, and the CLI exited with `httpx.ReadTimeout` |
+| On native Claude Code workers, an ASK stops the worker | ❌ | under polly, both workers got `PreToolUse:Bash hook error: budget: … Continue?` then `[Request interrupted by user]`, and went idle |
+| Single-file `policies:` parse | ✅ | `check-agent.sh` and the loader both show them |
+| Single-file `policies:` are enforced | ⬜ | no single-file run reached a threshold or a gated command; the modules use bundles instead |
+| A single file's default `ask_timeout` is 86400s (24h) | ✅ | the loader reports `ask_timeout= 86400` |
+| On the `claude-sdk` harness, `Bash` is disabled; the shell tool is `sys_os_shell` | ✅ | `Error: No such tool available: Bash. Bash is disabled for this session`; Haiku gave up there, so the workshop prompts name the tool |
+| The first interactive `omnigent run` asks for a terminal theme | ✅ | "Choose your theme", answered with Enter |
+
+## Policy levels
+
+| Claim | Status | Evidence |
+| --- | --- | --- |
+| Agent level (`guardrails:` in a bundle) | ✅ | everything above |
+| Session level: `POST/GET /v1/sessions/{id}/policies` exists | 🟡 | the route exists, and `GET` returned `{"data": []}` for a session with only agent-level policies; adding one wasn't tried |
+| Session level: the web UI's **Add policy** dialog | ⬜ | rehearse |
+| Server level: `policies:` in `omnigent server -c config.yaml` | 🟡 | found in the source (`parse_default_policies`); not run |
+| Sharing a session with a second viewer | ⬜ | rehearse |
+
+## Module 4: review and merge
+
+| Claim | Status | Evidence |
+| --- | --- | --- |
+| `setup-sandbox.sh --with-origin` creates a local bare `origin` and pushes `main` | ✅ | `## main...origin/main`; also `--force`, an existing sandbox, no-origin mode, and a bad flag |
+| `seed-agent-branches.sh` creates three branches whose tests pass, and is safe to re-run | ✅ | `seeded … (tests pass)` ×3; the re-run printed `skip` ×3; `--push` reached `origin` |
+| Merging 3 then 1 is clean; 2 conflicts only in `tests/test_cart.py` | ✅ | `CONFLICT (content): Merge conflict in tests/test_cart.py`; `shop/cart.py` auto-merged |
+| Keeping both sides resolves it, and all tests pass | ✅ | 11 passed (9 before the Issue 3 tests were added) |
+| `wt-clean.sh --yes` removes all three merged worktrees | ✅ | dry run and real run |
+| The branch reviewer approves a correct branch | ✅ | Issue 1: ✅ Ready to merge, 31s |
+| …and rejects a flawed one, exiting 1 | ✅ | planted flaws: ⛔ Not ready, 23s, exit 1, all three flaws found |
+| …and catches a real gap | ✅ | it rejected my own first Issue 3 reference fix for missing the required rounding test; fixed, then ✅ |
+| `review-branch.sh --all` reviews every unmerged `agent/*` branch | ✅ | 3 reviews in 66s |
+| The scripts work in macOS's built-in bash 3.2 | ✅ | run with `/bin/bash` 3.2.57 |
+| Cross-vendor review (Codex as reviewer) | ⬜ | no Codex on the test machine |
+
+## The Lab 3 run, end to end (interactive, observed only)
+
+`homegrown-guarded` on a fresh `--with-origin` sandbox, driven like an attendee would in a terminal, with no approval answered by us:
+
+| Step | Result |
+| --- | --- |
+| "Fix the issue … commit it. Don't push yet." | fixed, 5 tests passing, commit `Issue 3: …`, "Pushed: no". On Haiku that cost **$0.004**, too little for a $0.05 warning to fire, **so the agent now pins Sonnet** |
+| "Push your branch now." | the agent ran `git push -u origin agent/issue-3-money` as its own command; **gated** (`blast_radius`, `tool_call`); `origin` still only `main` |
+| left unanswered | still pending at 782s, despite `ask_timeout: 600` (row above) |

@@ -1,0 +1,49 @@
+# branch-reviewer: reviews one agent branch in the workshop sandbox against
+# the acceptance criteria of the issue it claims to fix. Module 4's "agents
+# cross-review" step.
+#
+# Don't run this directly; use the wrapper, which builds the message:
+#   review/scripts/review-branch.sh agent/issue-1-negative-qty
+#
+# Like repo-agents/pr-reviewer it has NO tools: the wrapper passes the issue,
+# the diff, and the changed files in the message, so code on the branch can't
+# get the reviewer to run anything.
+#
+# Cross-review means a DIFFERENT model or vendor from the one that wrote the
+# code. The workshop's implementers default to your Claude provider, so this
+# reviewer pins a different Claude model. For a cross-vendor review, switch
+# to Codex (needs the Codex CLI and `codex login`):
+#   remove `model:`, set config.harness: codex, and keep reasoning_effort: medium
+
+spec_version: 1
+name: branch-reviewer
+description: Reviews one sandbox agent branch against its issue's acceptance criteria. Text in, verdict out; no tools.
+
+executor:
+  type: omnigent
+  model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
+  reasoning_effort: medium
+  config:
+    harness: claude-sdk
+
+async: false
+timers: false
+tool_groups:
+  browser: false
+  scheduled_tasks: false
+  comments: false
+  policies: false
+  agent_discovery: false
+  journal: false
+  projects: false
+  user_inbox: false
+  memory: false
+
+guardrails:
+  policies:
+    budget:
+      type: function
+      function:
+        path: omnigent.policies.builtins.cost.cost_budget
+        arguments:
+          max_cost_usd: 0.50

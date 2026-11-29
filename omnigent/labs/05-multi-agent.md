@@ -162,7 +162,7 @@ Try changing it:
 
 Polly's bundled guardrails **don't ask before `git push` or `gh pr merge`** (`blast_radius` has `gate_pushes: false`). On a repo with a remote, her workers push and open PRs on their own. Make a copy that asks first.
 
-> This step changes the policy decision, and below you'll confirm the decision changed. We haven't yet seen the approval prompt appear in a live polly session, so until Module 3 shows it, keep using the remote-less sandbox and don't rely on this gate for a real repository.
+> **This step changes the policy decision, which you'll confirm below. It doesn't yet give you a working gate on polly's workers.** In testing (Omnigent 0.23.0), polly's Claude Code workers *stopped* when a policy asked, with `PreToolUse:Bash hook error`, instead of waiting for an approval. We saw it with a spend warning, and the push gate goes through the same hook. Keep using the remote-less sandbox, and don't rely on this gate for a real repository. [Module 3](../../guardrails/README.md#6-current-limits-read-before-you-promise-anything) shows the push gate working on a single agent.
 
 ```bash
 copy-bundled-agent.sh polly ~/odsc-agents/polly-gated
@@ -231,4 +231,4 @@ Your edit turned the two outward-facing actions, pushing and merging, from **ALL
 3. Polly's defaults let her workers push without asking. Who on your team should decide whether that's acceptable: the person running polly, the repo owner, or a platform team? Where should that decision live?
 4. Debby and `second-opinion` cost more than a single agent per question. Which decisions in your work are worth paying for two answers?
 
-**Next:** Module 3 (coming soon) turns the guardrails you just edited by hand into policies you set once, for every agent and harness.
+**Next:** [Module 3: Putting them together, with guardrails](../../guardrails/README.md) turns the guardrails you just edited by hand into policies you trigger live, and shows where each one works today.

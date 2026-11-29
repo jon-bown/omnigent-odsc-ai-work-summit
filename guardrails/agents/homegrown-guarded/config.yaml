@@ -1,0 +1,57 @@
+# homegrown-guarded: Module 2's home-grown issue fixer, with guardrails.
+#
+# Same harness (claude-sdk) and the same job, plus three policies:
+#   budget         a spend WARNING at $0.05 (you approve to continue), a hard STOP at $1.00
+#   blast_radius   ASK before `git push` or `gh pr merge`; force-push is always denied
+#   tool_cap       at most 60 tool calls in a session
+#
+# Sonnet, not Haiku, on purpose: on Haiku the whole lab costs under a cent,
+# so a $0.05 warning never fires. On Sonnet a fix costs roughly $0.10-0.20.
+#
+# Format: a bundle (this folder), because guardrails, ask_timeout, and
+# reasoning_effort are only verified in this format (see guardrails/README.md).
+#
+# Run it INTERACTIVELY, from inside the issue's worktree, with the web UI open:
+#   cd ~/odsc-worktrees-sandbox/shop-api-worktrees/agent-issue-3-money
+#   omnigent run <repo>/guardrails/agents/homegrown-guarded
+# Approvals don't work in a headless `-p` run: the waiting action ends up denied.
+
+spec_version: 1
+name: homegrown-guarded
+description: The home-grown issue fixer with a spend cap, a push gate, and a tool-call cap.
+
+executor:
+  type: omnigent
+  model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
+  reasoning_effort: medium
+  config:
+    harness: claude-sdk
+
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none               # see omnigent/README.md §5: sandboxed agents can't commit from a git worktree
+
+guardrails:
+  ask_timeout: 600           # meant to refuse an unanswered approval after 10 min; in testing it kept waiting (see guardrails/README.md §6)
+  policies:
+    budget:
+      type: function
+      function:
+        path: omnigent.policies.builtins.cost.cost_budget
+        arguments:
+          ask_thresholds_usd: [0.05]   # low on purpose, so it fires during the lab
+          max_cost_usd: 1.00
+    blast_radius:
+      type: function
+      function:
+        path: omnigent.policies.builtins.orchestration.blast_radius
+        arguments:
+          gate_pushes: true
+    tool_cap:
+      type: function
+      function:
+        path: omnigent.policies.builtins.safety.max_tool_calls_per_session
+        arguments:
+          limit: 60
