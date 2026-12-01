@@ -1,7 +1,7 @@
 # Lab 4: Review and merge
 
 **Goal:** cross-review three agent branches, merge them (including a real conflict), and clean up the worktrees.
-**Time:** about 5 minutes. **Cost:** about $0.05–0.15 per review, three reviews.
+**Time:** about 5 minutes. **Cost:** an estimate of $0.05–0.15 per review on Sonnet, three reviews (a Sonnet review's cost wasn't recorded in testing).
 
 ## 1. Start from three finished branches
 
@@ -118,7 +118,7 @@ git worktree list      # just main
 
 ## Optional: the same loop on GitHub
 
-With a real GitHub repo, each agent pushes its branch and opens a PR, and the review lands on the PR as inline comments:
+With a real GitHub repo, each agent pushes its branch and opens a PR, and the review lands on the PR as inline comments. This needs the `gh` CLI, signed in. Run it **from the workshop repo's root** (not the sandbox, which has no GitHub remote), on a PR in a repo you control:
 
 ```bash
 repo-agents/scripts/review-pr.sh <pr-number>           # print the review
