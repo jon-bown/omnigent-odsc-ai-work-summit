@@ -25,9 +25,10 @@ The three workshop agents are named after the **demo's** lineup (`claude-code.ya
 
 ## 2. Swap a harness: four things to change
 
-Make your own copy, so the repo's files stay as they are. This example moves Module 3's guarded agent from `claude-sdk` to `codex`:
+Make your own copy, so the repo's files stay as they are. This example moves Module 3's guarded agent from `claude-sdk` to `codex`. Run it from this repo's root:
 
 ```bash
+export PATH="$PWD/omnigent/scripts:$PATH"   # from this repo's root, for check-agent.sh below
 mkdir -p ~/odsc-agents
 cp -R guardrails/agents/homegrown-guarded ~/odsc-agents/my-guarded     # a bundle: copy the folder
 ```
@@ -51,9 +52,9 @@ executor:
     harness: codex          # bundle (a folder with config.yaml)
 ```
 
-The full list of harness IDs is in [Module 2 §3](README.md#3-two-kinds-of-harnesses). `omnigent --help` lists the launchers: `omnigent claude`, `codex`, `opencode`, `pi`, `goose`, `kiro`, `qwen`, `kimi`, `devin`, `hermes`, `agy`.
+The full list of harness IDs is in [Module 2 §3](README.md#3-two-kinds-of-harnesses). `omnigent --help` lists the launchers (as of 0.23.0): `omnigent claude`, `codex`, `opencode`, `pi`, `goose`, `kiro`, `qwen`, `kimi`, `devin`, `hermes`, `agy`. Only `claude` has been run for this workshop.
 
-**2. The model.** A pinned model has to be one the harness can run. Either remove `model:` (Omnigent then uses your provider's default), or pin one of the right family. Omnigent's rule:
+**2. The model.** A pinned model has to be one the harness can run. Either remove `model:` (Omnigent then uses your provider's default), or pin one of the right family. Omnigent's rule, from calling its `model_family_mismatch` check in 0.23.0 (none of these harnesses except Claude's has been run here):
 
 | Harness | Runs |
 | --- | --- |
@@ -61,7 +62,7 @@ The full list of harness IDs is in [Module 2 §3](README.md#3-two-kinds-of-harne
 | `codex`, `codex-native` | codex-compatible models (ids naming `gpt`, `codex`, `glm`, or `kimi`) |
 | `antigravity`, `antigravity-native` | Gemini models (not Claude or GPT) |
 | `pi`, `openai-agents` | any model your provider offers |
-| `cursor` | Cursor's own model ids (for example `auto`) |
+| `cursor` | not checked by Omnigent's rule; Cursor's own model ids (for example `auto`) are expected, but that's untested |
 
 **3. Reasoning effort**, if the agent sets one. Each harness accepts different values; Cursor and OpenCode have none. See [the effort table](agent-parameters.md#reasoning_effort-how-hard-it-thinks-bundle-only).
 
@@ -96,7 +97,7 @@ Omnigent itself loads that file without complaint. It would fail only when you s
 | The interface | native harnesses open the vendor's TUI; headless ones run in Omnigent's REPL | `/model` and `/effort` are REPL commands; native TUIs have their own |
 | Tool names | the shell tool is `sys_os_shell` on Omnigent's SDK harnesses (where `Bash` is disabled) and `Bash` in Claude Code | the workshop's instructions name both, so they work either way |
 | Approval prompts | native TUIs keep their own permission prompts; Omnigent's policies add theirs | see §4 |
-| Cost | depends on the model's price, and on Omnigent being able to price the session | a cheaper model may not reach a spend warning; lower `ask_thresholds_usd`. `cost_budget` doesn't fire when cost is unpriced ($0), so check `omnigent usage` shows a cost after your first run |
+| Cost | depends on the model's price, and on Omnigent being able to price the session | a cheaper model may not reach a spend warning; lower `ask_thresholds_usd`. Per the policy's docstring (not tested), `cost_budget` doesn't fire when cost is unpriced ($0), so check `omnigent usage` shows a cost after your first run |
 
 ## 4. Module by module
 
@@ -107,7 +108,7 @@ Omnigent itself loads that file without complaint. It would fail only when you s
 | 2. Lab 3 (first agent) | `claude-sdk`, then `claude-native` | the same exercise with your pair, for example `codex` then `codex-native` |
 | 2. Lab 4 (agent per issue) | Claude Code, Codex, `claude-sdk` | any three harnesses, or one harness three times |
 | 2. Lab 5 (polly, debby) | Omnigent's bundled agents | polly uses whichever coding agents are installed. Debby is built for one Claude and one OpenAI head; for a single vendor, use [`second-opinion/`](agents/examples/second-opinion/) |
-| 3. Lab 3 (guardrails) | `claude-sdk` + Sonnet | **use a headless harness** (`claude-sdk`, `codex`, `pi`, …). On a native TUI, policy approvals go through the vendor's hook, and in testing an ask through that hook stopped the agent instead of waiting. Pin a model that costs enough to pass the $0.05 warning, or lower it |
+| 3. Lab 3 (guardrails) | `claude-sdk` + Sonnet | **use a headless harness** (`claude-sdk`, `codex`, `pi`, …). On a native TUI, policy approvals go through the vendor's hook. In testing, an ask through Claude Code's hook (polly's workers) stopped the agent instead of waiting; other native TUIs are untested, so assume the same. Pin a model that costs enough to pass the $0.05 warning, or lower it |
 | 4. Lab 4 (review) | `branch-reviewer` on Sonnet | `review-branch.sh --model <m>`, or change the reviewer's harness for a cross-vendor review |
 
 ## 5. What has been verified
