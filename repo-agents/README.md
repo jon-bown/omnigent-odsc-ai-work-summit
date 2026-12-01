@@ -2,14 +2,15 @@
 
 *Part of the ODSC AI for Work Summit workshop materials. [Back to the main README](../README.md).*
 
-The modules teach agents as code. This folder applies the idea to this repository itself. It holds two Omnigent agents that review the workshop's own changes, each with its own model, system prompt, and spend cap, and each wired into the place it's needed:
+The modules teach agents as code. This folder applies the idea to this repository itself. It holds three Omnigent agents: two that review the workshop's own changes, and one that answers their comments. Each has its own model, system prompt, and spend cap, and each wired into the place it's needed:
 
 | Agent | Runs on | Model, effort | Triggered by | Output |
 | --- | --- | --- | --- | --- |
 | [`pr-reviewer`](pr-reviewer/) | each pull request | `claude-sonnet-5-5`, `high` | you: `review-pr.sh <n>` | a structured review (verdict, blocking issues, suggestions, what it verified), optionally posted as **inline comments** on the PR |
 | [`security-scanner`](security-scanner/) | **every commit** | `claude-haiku-5-5`, `medium` | git hooks: after each commit, and before each push | a verdict (`none` … `critical`) and findings; high or critical **blocks the push** |
+| [`issue-resolution`](issue-resolution/) | each pull request, after a review | `claude-opus-5-5`, `medium` | you: `resolve-comments.sh <n>` | fix commits, and a **reply in each comment thread**. It **never resolves a thread**: you do |
 
-Both are bundles (folders with `config.yaml` and `AGENTS.md`), because `reasoning_effort` and guardrails only take effect in that format. See [agent parameters](../omnigent/agent-parameters.md#pick-a-format-first-the-one-surprise).
+All three are bundles (folders with `config.yaml` and `AGENTS.md`), because `reasoning_effort` and guardrails only take effect in that format. See [agent parameters](../omnigent/agent-parameters.md#pick-a-format-first-the-one-surprise).
 
 ## Why a different model and prompt for review
 
@@ -159,16 +160,65 @@ The installer never overwrites a hook it didn't install. Rebase and cherry-pick 
 
 ---
 
+## `issue-resolution`
+
+```bash
+repo-agents/scripts/resolve-comments.sh 4             # fix what it can, draft a reply per comment, show both
+repo-agents/scripts/resolve-comments.sh 4 --post      # …then push the fixes to the PR branch and post the replies (as you)
+repo-agents/scripts/resolve-comments.sh 4 --effort high --model claude-sonnet-5-5
+```
+
+It works through what the other two agents left on a PR:
+
+- **`pr-reviewer` threads.** These are the open inline threads whose review carries the `pr-reviewer` footer. Threads you've resolved are skipped. So are threads whose last comment is already an `issue-resolution` reply, because those are waiting on you. If you answer one of its replies, the next run picks the thread up again with the whole conversation.
+- **`security-scanner` findings.** These are the findings (`low` and up) in `.git/omnigent-security/` for each commit on the PR. Scanner findings aren't GitHub threads, so they're answered in **one PR comment** per run. A hidden marker for each covered commit stops later runs from answering them again. A PR commit with no scan is reported, so you can run `scan-commit.sh` on it first.
+
+For each item, the agent **fixes** it, says it's **already fixed** (and where), **declines** it with a reason, or marks it **needs your call**. Then it writes the reply for that thread. Every reply is labeled as automated.
+
+**You're the only one who resolves comments.** Nothing here can resolve a thread:
+
+- The agent never talks to GitHub. The wrapper posts its replies through [`review-threads.py`](scripts/review-threads.py), which can list threads, reply to them, and check them. It has no code that resolves or unresolves one.
+- After every run, the wrapper checks that no thread changed to resolved while the agent was working. If one did, it warns you and refuses to post.
+- The agent can only reply to the threads it was given. A reply to any other thread ID is dropped.
+
+What the wrapper does:
+
+1. Collects the open threads and unanswered findings. If there are none, it stops before starting the agent.
+2. Checks out the PR head in **its own throwaway, detached worktree**, like `review-pr.sh`.
+3. Runs `issue-resolution` there, headless. The agent edits files, runs the repo's checks on what it touched, and commits on top of the PR head.
+4. Verifies the result. The PR head must still be an ancestor of the new commits, because the agent may only add commits, never rewrite them. It also checks that no thread was resolved.
+5. Keeps the commits on a local branch, `issue-resolution/pr-<n>-<time>`, so they survive the worktree's removal. Then it prints the summary, the new commits, and the exact replies it would post.
+6. With `--post`, it pushes to the PR branch (fast-forward only, so your `pre-push` security gate still scans the new commits) and then posts the replies. **If the push fails, nothing is posted**, because the replies would cite commits GitHub doesn't have. Without `--post`, it prints the push and post commands, so you can review first and post without paying for another run.
+
+**Unlike the other two agents, this one has a shell.** It has to edit files and commit. Reviewer comments come from a model that read PR content, so they're untrusted too. What contains it:
+
+| Control | How |
+| --- | --- |
+| Only touches a throwaway worktree | detached checkout under `$TMPDIR`, removed after the run; your checkout and branches are never touched |
+| Can't push | `blast_radius` with `gate_pushes: true` asks before a push, and in a headless run an ask resolves as deny ([guardrails §6](../guardrails/README.md)) |
+| Can't rewrite history | the wrapper refuses to push or post unless the new commits sit on top of the PR head |
+| Can't post or resolve | no GitHub tool groups; the wrapper also clears `GH_TOKEN` and `GH_CONFIG_DIR` for the run (this helps only if Omnigent runs the tools in the wrapper's environment, which isn't verified) |
+| Runaway | **$5.00** spend cap, 150 tool calls |
+
+It runs on **Opus**, the model that writes most of this repo, because fixing a comment is an author's job. `pr-reviewer` stays on Sonnet, so the next review of these fixes still comes from a model that didn't write them.
+
+**Tested on PR #4, without `--post`.** It collected 7 open `pr-reviewer` threads and 3 `security-scanner` findings, and flagged 1 unscanned commit. In 140 seconds on Opus at `medium` it fixed all 10 items in 8 commits on top of the PR head (10 files, +44 −25), and drafted a reply for each one. The wrapper confirmed the commits sat on top of the PR head and that no thread was resolved during the run. Afterwards `check-agent.sh` and the link check still passed. Thread collection was also tested on PR #2, where every thread was already resolved and was correctly skipped. **Posting with `--post` hasn't been tested yet.**
+
+---
+
 ## Files
 
 ```
 repo-agents/
 ├── pr-reviewer/            config.yaml (Sonnet, high, $3 cap) + AGENTS.md (project review rules, inline-comment format)
 ├── security-scanner/       config.yaml (Haiku, medium, $0.15 cap, no tools) + AGENTS.md
+├── issue-resolution/       config.yaml (Opus, medium, $5 cap, push gate, shell in a throwaway worktree) + AGENTS.md
 ├── hooks/                  post-commit, pre-push (install-hooks.sh copies them, plus a pinned scanner, into .git/)
 └── scripts/
     ├── review-pr.sh        review a PR in a throwaway worktree (--post, --effort, --model)
     ├── post-review.py      post a saved review to GitHub as inline comments
+    ├── resolve-comments.sh address a PR's reviewer and scanner comments (--post, --effort, --model)
+    ├── review-threads.py   list, reply to, and check PR threads for issue-resolution; never resolves
     ├── scan-commit.sh      scan one commit
     ├── security-status.sh  verdicts for recent commits, or one full report
     ├── install-hooks.sh    install or uninstall the hooks

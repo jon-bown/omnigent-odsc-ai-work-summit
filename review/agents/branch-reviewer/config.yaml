@@ -1,0 +1,55 @@
+# branch-reviewer: reviews one agent branch in the workshop sandbox against
+# the acceptance criteria of the issue it claims to fix. Module 4's "agents
+# cross-review" step.
+#
+# Don't run this directly; use the wrapper, which builds the message:
+#   review/scripts/review-branch.sh agent/issue-1-negative-qty
+#
+# Like repo-agents/pr-reviewer it has NO tools: the wrapper passes the issue,
+# the diff, and the changed files in the message, so code on the branch can't
+# get the reviewer to run anything.
+#
+# Cross-review means a DIFFERENT model or vendor from the one that wrote the
+# code. This reviewer defaults to claude-sonnet-5-5, which is the SAME model
+# as Module 3's homegrown-guarded agent. So for a branch an agent wrote, pick a
+# different model per run:
+#   review-branch.sh --model claude-opus-5-5 agent/issue-3-money
+# (The lab's seeded branches are written by a script, not a model, so the
+# default is fine there.)
+# For a cross-vendor review, switch to Codex (UNTESTED: no Codex on the test
+# machine; needs the Codex CLI and `codex login`):
+#   remove `model:`, set config.harness: codex, and keep reasoning_effort: medium
+
+spec_version: 1
+name: branch-reviewer
+description: Reviews one sandbox agent branch against its issue's acceptance criteria. Text in, verdict out; no tools.
+
+executor:
+  type: omnigent
+  model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
+  reasoning_effort: medium
+  config:
+    # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
+    harness: claude-sdk
+
+async: false
+timers: false
+tool_groups:
+  browser: false
+  scheduled_tasks: false
+  comments: false
+  policies: false
+  agent_discovery: false
+  journal: false
+  projects: false
+  user_inbox: false
+  memory: false
+
+guardrails:
+  policies:
+    budget:
+      type: function
+      function:
+        path: omnigent.policies.builtins.cost.cost_budget
+        arguments:
+          max_cost_usd: 0.50

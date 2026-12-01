@@ -1,4 +1,4 @@
-# Lab 3: Your first agent file
+# Module 2, Lab 3: Your first agent file (slide: Lab 2, steps 1–6)
 
 **Goal:** Write an agent YAML from scratch, validate it, break it on purpose, run it, and move it to a different harness by changing one line. Then tune its model and reasoning effort.
 **Time:** ~20 minutes.
@@ -47,6 +47,8 @@ EOF
 
 `os_env` is what gives the agent access to the local filesystem and shell. Leave it out and the agent can only talk.
 
+> **Not using Claude?** Change `harness: claude-sdk` to your headless harness (`codex`, `pi`, `openai-agents`, …). The rest of the lab is the same. [Bring your own harness](../bring-your-own-harness.md) lists what else to check.
+
 ## 3. Validate before you run
 
 ```bash
@@ -94,7 +96,7 @@ Both sessions appear in the web UI under the name **repo-explainer**. Run `git s
 
 ## 6. Same agent, different harness
 
-Now run the *same* agent on Claude Code instead of the headless SDK. Change one line:
+Now run the *same* agent on Claude Code instead of the headless SDK. (On another vendor, do the same with its pair, for example `codex` then `codex-native`, or `pi` then `pi-native`.) Change one line:
 
 ```yaml
 executor:

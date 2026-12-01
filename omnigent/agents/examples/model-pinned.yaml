@@ -15,6 +15,7 @@ prompt: |
   short, and don't change any files.
 
 executor:
+  # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
   harness: claude-sdk
   model: claude-haiku-5-5        # pin a model (tested ID; unset = your default provider's model)
 

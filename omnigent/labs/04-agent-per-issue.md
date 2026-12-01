@@ -41,18 +41,18 @@ check-agent.sh "$AGENTS"/claude-code.yaml "$AGENTS"/codex.yaml "$AGENTS"/homegro
 
 All three should pass. Open them side by side: the `instructions`, `os_env`, and `name` patterns are identical, and only `executor.harness` differs.
 
-### No Codex?
+### Using different harnesses?
 
-Make your own copy and change the harness to something you have:
+The table is the **demo's** lineup. Use any harnesses you have: three different ones, or the same one three times. Make your own copy of any agent and change its harness:
 
 ```bash
 mkdir -p ~/odsc-agents
 cp "$AGENTS"/codex.yaml "$AGENTS"/issue-fixer.md ~/odsc-agents/
-# edit ~/odsc-agents/codex.yaml: set `harness:` to claude-sdk, opencode-native, pi, …
+# edit ~/odsc-agents/codex.yaml: set `harness:` to yours (claude-sdk, opencode-native, pi, …)
 check-agent.sh ~/odsc-agents/codex.yaml
 ```
 
-Copy `issue-fixer.md` along with it, because `instructions:` is resolved relative to the YAML file. Then use `~/odsc-agents/codex.yaml` in step 3.
+Copy `issue-fixer.md` along with it, because `instructions:` is resolved relative to the YAML file. Then use `~/odsc-agents/codex.yaml` in step 3. [Bring your own harness](../bring-your-own-harness.md) covers the model and effort settings that go with a harness change.
 
 ## 3. Start one agent per worktree
 
