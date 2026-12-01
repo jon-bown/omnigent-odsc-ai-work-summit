@@ -9,6 +9,8 @@ You'll use [`../agents/homegrown-guarded/`](../agents/homegrown-guarded/): the h
 
 > **Run this interactively, and keep the web UI open** at http://127.0.0.1:6767. Approvals don't work in a headless `-p` run: the waiting action ends up denied.
 
+> **This agent has an unrestricted shell** (`sandbox: type: none`, because sandboxed agents can't commit from a worktree). The policies gate pushes and spend, not every command. Only point it at issue files and repos from a trusted source, like this sandbox's `issues/`.
+
 ## 1. A sandbox with a remote
 
 ```bash
