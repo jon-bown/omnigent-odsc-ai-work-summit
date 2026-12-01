@@ -44,7 +44,7 @@ review-branch.sh --model claude-opus-5-5 agent/issue-3-money
 
 For a cross-**vendor** review (Claude's work reviewed by Codex, or the other way round), change the reviewer's harness in a copy of [`branch-reviewer/config.yaml`](../agents/branch-reviewer/config.yaml), as its comment describes. See [Bring your own harness](../../omnigent/bring-your-own-harness.md).
 
-> `review-branch.sh` **runs each branch's tests on your machine**, unsandboxed. Only review branches whose code you'd be willing to run yourself.
+> `review-branch.sh` **runs each branch's tests on your machine**, unsandboxed. Only review branches whose code you'd be willing to run yourself. On branches you didn't seed, read any `conftest.py` and test-file changes first (`git diff main...<branch> -- tests/ '*conftest.py'`): pytest runs them.
 
 Each review takes about 20–30 seconds and looks like this:
 

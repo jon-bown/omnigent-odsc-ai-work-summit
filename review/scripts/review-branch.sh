@@ -16,6 +16,7 @@
 #
 # It RUNS the branch's tests on your machine, unsandboxed. Only review branches
 # whose code you'd be willing to run yourself (the seeded ones, or your own agents').
+# A branch's conftest.py or test files run too: read those changes before --all.
 #
 # Exit status: 0 when every reviewed branch is ✅ or 💬, 1 if any is ⛔.
 
@@ -77,7 +78,7 @@ while read -r BR; do
 $ISSUE
 === END ISSUE ===
 
-=== BEGIN TEST RESULT (run by the wrapper, not the branch; but the branch's own code and tests produced this output) ===
+=== BEGIN TEST RESULT (untrusted: the wrapper ran it, but the branch's own code and tests produced this output) ===
 $TESTS
 === END TEST RESULT ===
 

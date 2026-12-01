@@ -46,7 +46,7 @@ We tested it on a correct branch and on one with planted flaws:
 | Issue 1, correct fix | ✅ Ready to merge (31s) | quoted both acceptance criteria with the lines and tests that meet them; two optional suggestions |
 | Issue 2, sloppy fix | ⛔ Not ready (23s) | unknown codes don't raise `KeyError`; two of the three required tests are missing; an unrelated file was changed; the commit message's "fully tested" isn't true |
 
-The script exits 1 on ⛔, so you can put it in front of a merge in a script or CI job.
+The script exits 1 on ⛔, so it can be one check in front of a merge in a script or CI job. Don't make it the only gate: the diff and files it reviews are the branch's own content, so a crafted branch can try to steer the verdict. Treat ✅ as advice, and keep a human approval or required tests alongside it.
 
 ## 3. The conflict two agents made
 
