@@ -1,6 +1,25 @@
-# One Harness to Rule Them All: Governing Parallel Coding Agents with Omnigent and Git Worktrees
+<div align="center">
 
-> **Workshop materials for [ODSC AI for Work Summit](https://odsc.com/) — New York, December 2026**
+<a href="https://github.com/omnigent-ai/omnigent"><img src="docs/images/omnigent-logo.svg" alt="Omnigent logo" height="96" /></a>
+&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="https://git-scm.com/docs/git-worktree"><img src="docs/images/git-logo.svg" alt="Git logo" height="96" /></a>
+
+# One Harness to Rule Them All
+
+### Governing parallel coding agents with Omnigent and Git worktrees
+
+**Workshop materials for [ODSC AI for Work Summit](https://odsc.com/) — New York, December 2026**
+
+[![ODSC AI for Work Summit](https://img.shields.io/badge/ODSC-AI_for_Work_Summit_2026-0B5FFF)](https://odsc.com/)
+[![Omnigent 0.23+](https://img.shields.io/badge/Omnigent-0.23%2B-E60C7F)](https://github.com/omnigent-ai/omnigent)
+[![Git 2.38+](https://img.shields.io/badge/Git-2.38%2B-F05032?logo=git&logoColor=white)](https://git-scm.com/docs/git-worktree)
+[![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Platform: macOS · Linux · WSL](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20WSL-lightgrey)](#before-the-workshop)
+[![Harness: bring your own](https://img.shields.io/badge/harness-bring_your_own-26A079)](omnigent/bring-your-own-harness.md)
+
+[**Start the workshop**](worktrees/README.md) · [Prerequisites](#before-the-workshop) · [Repository layout](#repository-layout) · [Bring your own harness](omnigent/bring-your-own-harness.md)
+
+</div>
 
 This repository holds the hands-on resources, examples, and policy configs for the ODSC **AI for Work Summit** workshop on running several coding agents in parallel, safely, on one codebase.
 
@@ -68,7 +87,7 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 │   ├── agents/                ← branch-reviewer: tool-less cross-review of a local branch
 │   ├── labs/                  ← Lab 4: review and merge
 │   └── scripts/               ← seed-agent-branches.sh, review-branch.sh
-├── docs/                      ← for the presenter: plan, facilitator guide, verification log
+├── docs/                      ← for the presenter: plan, facilitator guide, verification log (+ images/ for README logos)
 └── repo-agents/               ← agents that maintain THIS repo
     ├── README.md              ← how both agents work, and how to use them
     ├── pr-reviewer/           ← reviews PRs against the workshop's conventions (different model + prompt)
