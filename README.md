@@ -112,7 +112,7 @@ You'll need:
 - **bash** or **zsh** (macOS, Linux, or WSL on Windows)
 - **[Omnigent](https://github.com/omnigent-ai/omnigent)** 0.23+ and **`tmux`**: see [Module 2, Lab 1](omnigent/labs/01-install-and-setup.md)
 - **A coding agent you already use**, installed and signed in: Claude Code, Codex, OpenCode, Pi, or any other harness Omnigent supports (or just a model provider for a headless harness). The demos use Claude Code, plus Codex where it's installed. That's the presenter's choice, not a requirement: see [Bring your own harness](omnigent/bring-your-own-harness.md).
-- A GitHub account and the [`gh` CLI](https://cli.github.com/) for the PR review step
+- *Optional:* a GitHub account and the [`gh` CLI](https://cli.github.com/), only for the take-home PR review (`repo-agents/scripts/review-pr.sh`). No live lab needs them.
 
 Then do the quick self-check:
 
@@ -122,8 +122,8 @@ cd omnigent-odsc-ai-work-summit
 ./worktrees/scripts/setup-sandbox.sh      # builds a throwaway practice repo
 ./omnigent/scripts/check-agent.sh omnigent/agents/*.yaml omnigent/agents/examples/*.yaml omnigent/agents/examples/*/
 omnigent run omnigent/agents/hello.yaml -p "Reply with exactly: hello from omnigent" < /dev/null
-# not using Claude? run the same check on yours, for example --harness codex or --harness pi:
-omnigent run --harness <your-harness> -p "Reply with exactly: hello from omnigent" < /dev/null
+# not using Claude? run the same check on yours: uncomment, and replace codex with your harness (pi, opencode, ...):
+# omnigent run --harness codex -p "Reply with exactly: hello from omnigent" < /dev/null
 ```
 
 If the sandbox prints a worktree list, every agent shows `✓`, and the last command prints `hello from omnigent`, you're ready.
