@@ -47,6 +47,8 @@ The agent reads the issue, edits `shop/format.py`, adds tests, runs them, and co
 
 ## 4. Push it: two approvals
 
+> **Not yet rehearsed end to end.** Each part was seen on its own (the spend warning in the terminal, a push approved through the API the web UI uses), but approving a spend warning and continuing, and the web UI's approval card, haven't been run in one session yet ([verification log](../../docs/verification-log.md)).
+
 Type:
 
 > Push your branch now.

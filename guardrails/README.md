@@ -81,7 +81,7 @@ guardrails:
 ```
 
 What we saw:
-- **The warning is an ASK.** The terminal shows `⚠ approval required · request` and `budget: Session cost $0.67 passed the $0.50 warning threshold (limit $3.00). Continue?`, with `y = approve once, a = approve always (this session), n = refuse`.
+- **The warning is an ASK.** The terminal shows `⚠ approval required · request` and `budget: Session cost $0.59 passed the $0.50 warning threshold (limit $3.00). Continue?` (polly's run in the [verification log](../docs/verification-log.md)), with `y = approve once, a = approve always (this session), n = refuse`.
 - **It's checked at the start of each turn, and between tool calls in a long turn.** A short one-turn run on a small model finished below the threshold without being checked. In polly's longer turn it fired between tool calls, 16 seconds in. **For a reliable live demo, trigger it with a second message,** which this module's lab does.
 - **It counts the whole session tree.** Put it on an orchestrator like polly and its workers' spend counts too, which is the right behavior for a team budget. Native workers react badly to it, though (§6).
 - **Other scopes ship too:** `subagent_cost_budget` (one sub-agent and its children) and `user_daily_cost_budget` (one person, all their sessions, per UTC day). Neither was exercised.
