@@ -38,9 +38,18 @@ import urllib.request
 from pathlib import Path
 
 import yaml
-from omnigent.harness_availability import harness_launch_availability
-from omnigent.models.model_override import model_family_mismatch
 from omnigent.spec import load
+
+# Internal modules: a newer Omnigent may move them. If so, skip those two checks
+# and keep the loader-based check working.
+try:
+    from omnigent.harness_availability import harness_launch_availability
+except ImportError:
+    harness_launch_availability = None
+try:
+    from omnigent.models.model_override import model_family_mismatch
+except ImportError:
+    model_family_mismatch = None
 from omnigent.util.reasoning_effort import efforts_for_harness
 
 ORDER = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra")
@@ -116,7 +125,7 @@ def bundle_warnings(raw: dict) -> list[str]:
 
 def family_warning(model, harness, who):
     """Omnigent's own rule for which model ids a harness can run."""
-    if not model:
+    if not model or model_family_mismatch is None:
         return []
     reason = model_family_mismatch(harness, model)
     if not reason:
@@ -127,7 +136,7 @@ def family_warning(model, harness, who):
 
 def host_readiness():
     """Which harnesses this machine can launch, from the local Omnigent server (or None)."""
-    if os.environ.get("OMNI_CHECK_READINESS", "1") == "0":
+    if os.environ.get("OMNI_CHECK_READINESS", "1") == "0" or harness_launch_availability is None:
         return None
     url = os.environ.get("OMNI_CHECK_SERVER", "http://127.0.0.1:6767").rstrip("/")
     try:
@@ -189,7 +198,11 @@ for arg in sys.argv[1:]:
     for w in warnings:
         print(f"    ⚠ {w}")
 
-if READINESS is None and os.environ.get("OMNI_CHECK_READINESS", "1") != "0":
+if model_family_mismatch is None:
+    print("  (skipped the model/harness check: this Omnigent version doesn't have model_family_mismatch)")
+if harness_launch_availability is None:
+    print("  (skipped the installed-harness check: this Omnigent version doesn't have harness_launch_availability)")
+elif READINESS is None and os.environ.get("OMNI_CHECK_READINESS", "1") != "0":
     print("  (skipped the installed-harness check: no local Omnigent server; start one with `omnigent start`)")
 sys.exit(1 if failed else 0)
 PY
