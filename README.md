@@ -89,14 +89,15 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
 │   └── scripts/               ← seed-agent-branches.sh, review-branch.sh
 ├── docs/                      ← for the presenter: plan, facilitator guide, verification log (+ images/ for README logos)
 └── repo-agents/               ← agents that maintain THIS repo
-    ├── README.md              ← how both agents work, and how to use them
+    ├── README.md              ← how the three agents work, and how to use them
     ├── pr-reviewer/           ← reviews PRs against the workshop's conventions (different model + prompt)
     ├── security-scanner/      ← scans every commit for new vulnerabilities; blocks risky pushes
+    ├── issue-resolution/      ← answers both agents' comments with fixes and replies; never resolves a thread
     ├── hooks/                 ← post-commit and pre-push (installed into .git/ by install-hooks.sh)
-    └── scripts/               ← review-pr.sh, post-review.py, scan-commit.sh, install-hooks.sh, security-status.sh, check-links.py
+    └── scripts/               ← review-pr.sh, post-review.py, resolve-comments.sh, review-threads.py, scan-commit.sh, install-hooks.sh, security-status.sh, check-links.py
 ```
 
-[`repo-agents/`](repo-agents/README.md) is a worked example of the workshop's idea applied to the workshop itself. Contributors: run `repo-agents/scripts/install-hooks.sh` once to scan every commit, and `repo-agents/scripts/review-pr.sh <n>` to review a PR.
+[`repo-agents/`](repo-agents/README.md) is a worked example of the workshop's idea applied to the workshop itself. Contributors: run `repo-agents/scripts/install-hooks.sh` once to scan every commit, and `repo-agents/scripts/review-pr.sh <n>` to review a PR, then `repo-agents/scripts/resolve-comments.sh <n>` to address its comments.
 
 **Presenting, or reviewing the plan?** See [`docs/`](docs/):
 - the [workshop plan](docs/workshop-plan.md): each slide, the live labs, and the repo file behind each

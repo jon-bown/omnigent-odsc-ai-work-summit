@@ -1,0 +1,78 @@
+# issue-resolution: works through the comments that pr-reviewer and
+# security-scanner left on a pull request. It fixes what should be fixed,
+# commits the fixes, and drafts a reply for each comment thread. It NEVER
+# resolves a thread: the PR author is the only one who resolves comments.
+#
+# Format: directory bundle, because reasoning_effort and guardrails are only
+# honored in a bundle (see omnigent/agent-parameters.md).
+#
+# Don't run this directly. Use the wrapper, which collects the open reviewer
+# threads and the security findings, checks the PR head out into its own
+# throwaway worktree, runs the agent there, and (with --post) pushes the fixes
+# and posts the replies:
+#
+#   repo-agents/scripts/resolve-comments.sh <pr-number>          # fix + draft replies, show them
+#   repo-agents/scripts/resolve-comments.sh <pr-number> --post   # also push and post the replies
+#
+# Unlike pr-reviewer and security-scanner, this agent HAS a shell and file
+# tools: it has to edit files and commit. What keeps it contained:
+# - it runs in a detached throwaway worktree, never your checkout;
+# - it can't push: blast_radius asks before a push, and an ask in a headless
+#   run resolves as deny (guardrails/README.md §6);
+# - it never talks to GitHub: the wrapper posts the replies, and the wrapper
+#   has no code that resolves a thread;
+# - the wrapper checks afterwards that no thread was resolved during the run.
+
+spec_version: 1
+name: issue-resolution
+description: Addresses pr-reviewer and security-scanner comments on a PR, commits the fixes, and drafts a reply per thread. Never resolves a thread.
+
+executor:
+  type: omnigent
+  # An author's job, so the author's model. pr-reviewer stays on a different
+  # model, so a fix is still reviewed by something that didn't write it.
+  model: claude-opus-5-5
+  reasoning_effort: medium
+  config:
+    # Demo choice, not a requirement: any harness works (see omnigent/bring-your-own-harness.md).
+    harness: claude-sdk
+
+os_env:
+  type: caller_process
+  cwd: .                     # the wrapper starts it inside the throwaway worktree
+  sandbox:
+    type: none               # see omnigent/README.md §5: sandboxed agents can't commit from a git worktree
+
+async: false
+timers: false
+tool_groups:                 # files and a shell only; nothing that reaches outside the worktree
+  browser: false
+  scheduled_tasks: false
+  comments: false
+  policies: false
+  agent_discovery: false
+  journal: false
+  projects: false
+  user_inbox: false
+  memory: false
+
+guardrails:
+  policies:
+    budget:
+      type: function
+      function:
+        path: omnigent.policies.builtins.cost.cost_budget
+        arguments:
+          max_cost_usd: 5.00
+    blast_radius:            # git push / gh pr merge -> ask -> denied in a headless run
+      type: function
+      function:
+        path: omnigent.policies.builtins.orchestration.blast_radius
+        arguments:
+          gate_pushes: true
+    tool_cap:
+      type: function
+      function:
+        path: omnigent.policies.builtins.safety.max_tool_calls_per_session
+        arguments:
+          limit: 150
