@@ -1,7 +1,7 @@
-# Lab 1: Your first worktree
+# Module 1, Lab 1: Your first worktree
 
 **Goal:** create two worktrees, move between them, and remove them, using only plain git commands.
-**Time:** about 8 minutes
+**Time:** about 5 minutes
 
 ## Setup
 

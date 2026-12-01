@@ -1,4 +1,4 @@
-# Lab 3: Your first agent file
+# Module 2, Lab 3: Your first agent file (slide: Lab 2, steps 1–6)
 
 **Goal:** Write an agent YAML from scratch, validate it, break it on purpose, run it, and move it to a different harness by changing one line. Then tune its model and reasoning effort.
 **Time:** ~20 minutes.

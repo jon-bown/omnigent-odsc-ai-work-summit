@@ -1,4 +1,4 @@
-# Lab 3: Guardrails, live
+# Module 3, Lab 3: Guardrails, live
 
 **Goal:** run an agent in its own worktree under three policies (a spend cap, a push gate, and a tool-call cap), and watch each one act.
 **Time:** about 8 minutes. **Cost:** an estimate of $0.10–0.30 on the agent's pinned model, Sonnet (not yet confirmed in a full run).

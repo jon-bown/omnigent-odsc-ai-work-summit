@@ -1,4 +1,4 @@
-# Lab 4: Review and merge
+# Module 4, Lab 4: Review and merge
 
 **Goal:** cross-review three agent branches, merge them (including a real conflict), and clean up the worktrees.
 **Time:** about 5 minutes. **Cost:** an estimate of $0.05–0.15 per review on Sonnet, three reviews (a Sonnet review's cost wasn't recorded in testing).
