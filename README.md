@@ -87,7 +87,7 @@ You'll leave with a demo repository, policy examples, and a sense of where Omnig
 │   ├── agents/                ← branch-reviewer: tool-less cross-review of a local branch
 │   ├── labs/                  ← Lab 4: review and merge
 │   └── scripts/               ← seed-agent-branches.sh, review-branch.sh
-├── docs/                      ← for the presenter: plan, facilitator guide, verification log (+ images/ for README logos)
+├── docs/                      ← verification log: what was tested, and how (+ images/ for README logos)
 └── repo-agents/               ← agents that maintain THIS repo
     ├── README.md              ← how the three agents work, and how to use them
     ├── pr-reviewer/           ← reviews PRs against the workshop's conventions (different model + prompt)
@@ -99,10 +99,7 @@ You'll leave with a demo repository, policy examples, and a sense of where Omnig
 
 [`repo-agents/`](repo-agents/README.md) applies the workshop's idea to this repo. Contributors: run `repo-agents/scripts/install-hooks.sh` once to scan every commit, `repo-agents/scripts/review-pr.sh <n>` to review a PR, then `repo-agents/scripts/resolve-comments.sh <n>` to address its comments.
 
-**Presenting?** See [`docs/`](docs/):
-- the [workshop plan](docs/workshop-plan.md): each slide, the live labs, and the repo file behind each
-- the [facilitator guide](docs/facilitator-guide.md): run of show, demo scripts, fallbacks, rehearsal checklist
-- the [verification log](docs/verification-log.md): what was tested for Modules 3 and 4, and how
+**What was tested, and how:** the [verification log](docs/verification-log.md) backs every claim about Omnigent's policies in Modules 3 and 4.
 
 ## Before the workshop
 
