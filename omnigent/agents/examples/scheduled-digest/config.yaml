@@ -14,7 +14,8 @@
 # to answer an approval, so an `ask` would just stall or fail the run. The cap
 # is per session; give the automation "a new session each run" and it's per run.
 # The budget is checked when a message arrives and between tool calls, so a run
-# stops at the next check after crossing it, not at the exact cent.
+# stops at the next check after crossing it, not at the exact cent, and a short
+# one-turn run can finish past it before anything checks. Not yet seen to fire.
 
 spec_version: 1
 name: scheduled-digest

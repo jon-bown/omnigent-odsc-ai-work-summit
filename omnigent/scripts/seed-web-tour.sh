@@ -84,9 +84,11 @@ if [[ -n "$CLEAN" ]]; then
       /^worktree / { p = substr($0, 10) }
       $0 == "branch " ref { print p }')"
     if [[ -n "$path" && "$path" != "$SANDBOX" ]]; then
-      git -C "$SANDBOX" worktree remove --force "$path" && echo "removed $path"
+      git -C "$SANDBOX" worktree remove --force "$path"
+      echo "removed $path"
     fi
-    git -C "$SANDBOX" branch -D "$branch" >/dev/null && echo "deleted branch $branch"
+    git -C "$SANDBOX" branch -D "$branch" >/dev/null
+    echo "deleted branch $branch"
   done < <(git -C "$SANDBOX" for-each-ref --format='%(refname:short)' "refs/heads/tour/$CLEAN/")
   [[ $found -eq 1 ]] || echo "No tour/$CLEAN/* branches found."
   echo "The sessions stay in the web UI; archive them there if you like."
@@ -128,12 +130,16 @@ printf '\n%-8s %-24s %s\n' "LANE" "BRANCH" "SESSION"
 for lane in "${LANES[@]}"; do
   branch="tour/$TAG/$lane"
   wt="$WT_ROOT/tour-$TAG-$lane"
-  (cd "$SANDBOX" && "$WT_NEW" "$branch" main >/dev/null 2>&1) || {
-    echo "error: couldn't create worktree $wt (does branch $branch exist? try another --tag)" >&2
+  if ! out="$(cd "$SANDBOX" && "$WT_NEW" "$branch" main 2>&1)"; then
+    echo "$out" >&2
+    echo "error: couldn't create worktree $wt. Undo this run: seed-web-tour.sh --clean $TAG" >&2
     exit 1
-  }
-  id="$(omnigent session create "${AGENT_ARGS[@]}" --workspace "$wt" \
-          --title "tour $TAG · $lane" -m "$(prompt_for "$lane")")"
+  fi
+  if ! id="$(omnigent session create "${AGENT_ARGS[@]}" --workspace "$wt" \
+               --title "tour $TAG · $lane" -m "$(prompt_for "$lane")")"; then
+    echo "error: omnigent session create failed for $lane. Undo this run: seed-web-tour.sh --clean $TAG" >&2
+    exit 1
+  fi
   printf '%-8s %-24s %s\n' "$lane" "$branch" "$id"
 done
 

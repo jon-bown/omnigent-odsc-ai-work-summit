@@ -12,8 +12,10 @@ From the repo root:
 ```bash
 export PATH="$PWD/worktrees/scripts:$PWD/omnigent/scripts:$PATH"
 REPO="$PWD"
-setup-sandbox.sh --force        # deletes and rebuilds ~/odsc-worktrees-sandbox
+setup-sandbox.sh                # builds ~/odsc-worktrees-sandbox if you don't have it
 ```
+
+If you already have a sandbox from earlier labs, it's left alone: the tour uses its own `tour/*` branches. `setup-sandbox.sh --force` is the reset; it deletes and rebuilds the whole sandbox.
 
 Open the web UI at http://127.0.0.1:6767.
 
@@ -25,7 +27,9 @@ Open the web UI at http://127.0.0.1:6767.
 seed-web-tour.sh --tag demo --model claude-sonnet-5-5
 ```
 
-It makes four worktrees in `~/odsc-worktrees-sandbox/shop-api-worktrees/` (`tour-demo-issue-1`, `-issue-2`, `-issue-3`, `-review`) and starts a session in each with `omnigent session create`. The prompts are **read-only**: each agent says which branch it's on, then plans a fix (issue lanes) or predicts which fixes would conflict (review lane). Nothing is edited. Add `--fix` to have the issue lanes fix and commit instead.
+`--model` is optional and harness-specific: `claude-sonnet-5-5` is a Claude model, picked to halve the cost. On another harness, leave it out (see the note below).
+
+It makes four worktrees in `~/odsc-worktrees-sandbox/shop-api-worktrees/` (`tour-demo-issue-1`, `-issue-2`, `-issue-3`, `-review`) and starts a session in each with `omnigent session create`. The prompts are **read-only**: each agent says which branch it's on, then plans a fix (issue lanes) or predicts which fixes would conflict (review lane). Nothing is edited. `--fix` has the issue lanes fix and commit instead (not run for this lab).
 
 ```
 LANE     BRANCH                   SESSION
@@ -53,7 +57,7 @@ Watch it answer in its pane while the others stay put.
 
 ## 2. Clone a session onto another harness
 
-Open **tour demo · issue-1**. In its header menu (**⋯**), choose **Fork**. The **Clone session** dialog opens.
+Open **tour demo · issue-1**. In its header menu (the **Conversation actions** button), choose **Fork**. The **Clone session** dialog opens.
 
 1. **Agent:** pick another harness you have installed and signed in, for example **Codex** (the list shows every harness and installed agent).
 2. Open **Advanced settings**. Under **Git worktree**, type a new branch name, for example `tour/demo/issue-1-codex`.
@@ -63,11 +67,11 @@ Step 2 matters. By default the clone **reuses the original session's working dir
 
 To branch from an earlier point instead of the end, use **Fork from here** on a message.
 
-*Checked:* the dialog, its fields, and the warning above. *Not checked:* that a Claude Code → Codex clone **remembers the conversation**. Omnigent's API docs only promise that within the same model family ("a same-family native target also carries conversation history"). Before claiming it, rehearse it by asking the clone "What did you propose earlier?" If you seed somewhere other than the usual `<repo>-worktrees/` folder, the dialog may guess the wrong working directory; `seed-web-tour.sh` uses the usual folder for that reason.
+*Checked:* the menu, the dialog, its fields, the **Clone & start** button, the warning above, and **Fork from here** on a message. *Not checked:* that a Claude Code → Codex clone **remembers the conversation**. Omnigent's API docs only promise that within the same model family ("a same-family native target also carries conversation history"). Before claiming it, rehearse it by asking the clone "What did you propose earlier?" If you seed somewhere other than the usual `<repo>-worktrees/` folder, the dialog may guess the wrong working directory; `seed-web-tour.sh` uses the usual folder for that reason.
 
 ## 3. Usage page: spend by session and model
 
-**The usage page is off by default in 0.24.0** (`usage_page: false` in the server's `/v1/info`). It's a release feature: a server started with `OMNIGENT_FEATURES=usage_page` shows it, and then it's at `/usage` in the web UI. We haven't restarted a server with it on, so we haven't seen the page.
+**The usage page is off by default in 0.24.0** (`usage_page: false` in the server's `/v1/info`). Per Omnigent's docs, it's a release feature that a server shows when started with `OMNIGENT_FEATURES=usage_page`, at `/usage` in the web UI. We haven't restarted a server with it on, so we haven't seen the page or confirmed how to set the variable for a local server.
 
 Without it, the same numbers are one command away ([Lab 2](02-cli-tour.md) covers it):
 
@@ -118,7 +122,7 @@ In the web UI, open **Automations** in the sidebar and create one. *We created o
 | --- | --- |
 | Agent | **scheduled-digest** |
 | Prompt | `Write today's digest.` |
-| Host and working directory | this machine, `~/odsc-worktrees-sandbox/shop-api` |
+| Host and working directory | this machine, and the sandbox's full path (print it with `echo ~/odsc-worktrees-sandbox/shop-api`; don't type the `~`) |
 | Session | a new session each run |
 | Spend limit | `0.25` (USD, per run) |
 | Schedule | daily at 9:00 (or any time) |
@@ -127,11 +131,11 @@ Then use **Run now** instead of waiting, open the run, and read the digest. Afte
 
 What we saw when we created the same task through the server's `/v1/scheduled-tasks` API and ran it once: the run **succeeded** in about 10 seconds, cost **$0.048**, ran in the sandbox, and changed no files. Omnigent adds a note to the prompt telling the agent that nobody is watching and it shouldn't wait for approval.
 
-There are two spend caps here, and either one works on its own:
+There are two spend caps here, set independently:
 - the automation's own **spend limit** (`max_cost_usd` on the task), which applies to every run of that automation, whatever agent it uses
 - the agent's `cost_budget` policy, which applies wherever the agent runs. It's per session, so with "a new session each run" it's per run.
 
-Both are meant to stop a run at the next check after crossing the limit, not at the exact cent. Neither was pushed past its limit in this test, and neither was the tool-call cap (20; our run used 2), so we don't know yet whether hitting it denies the call or asks. An ask would stall an unattended run.
+Both should stop a run at the next check after crossing the limit, not at the exact cent. That check happens when a message arrives and between tool calls, so a short run can finish past the limit before anything checks it ([verification log](../../docs/verification-log.md#spend-cap-cost_budget)). Treat the number as a guide, not a guarantee. Neither was pushed past its limit in this test, and neither was the tool-call cap (20; our run used 2), so we don't know yet whether hitting it denies the call or asks. An ask would stall an unattended run.
 
 **Event triggers** (a new GitHub issue, Jira ticket, Slack message, Linear issue, PagerDuty incident) are trigger templates in the same Automations page. Each one saves an ordinary automation that polls the source (every 10 minutes on this server) and needs that service connected first, usually through an MCP server. **None were tried for this lab.**
 

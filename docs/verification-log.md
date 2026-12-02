@@ -149,5 +149,6 @@ For [Module 2 Lab 6](../omnigent/labs/06-web-ui-tour.md). The same Mac, Claude C
 | A run is stopped by `max_cost_usd` (task) or `cost_budget` (agent) | ❓ untested | the run cost far less than either cap |
 | `max_tool_calls_per_session` in an unattended run: deny or ask? | ❓ untested | the digest run used 2 tool calls, far below the cap of 20 |
 | Native harnesses attribute a session's whole cost to the model in use | ❓ from help text | `omnigent usage --help`; not tested |
+| `--fix` (issue lanes fix and commit) | ❓ not run | |
 | `--clean <tag>` also removes a clone's branch and worktree outside `shop-api-worktrees/` | ✅ | test repo: removed `tour/x/*` (including one worktree elsewhere and one branch with none), kept `tour/y/*` and `tour/xx/*` |
 | Event triggers (GitHub, Jira, Slack, Linear, PagerDuty) | ❓ untested | docs: a trigger template saves an hourly automation that polls the source; this server reports `automation_trigger_poll_minutes: 10` |
