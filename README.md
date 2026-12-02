@@ -17,7 +17,7 @@
 [![Platform: macOS · Linux · WSL](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20WSL-lightgrey)](#before-the-workshop)
 [![Harness: bring your own](https://img.shields.io/badge/harness-bring_your_own-26A079)](omnigent/bring-your-own-harness.md)
 
-[**Start the workshop**](worktrees/README.md) · [Prerequisites](#before-the-workshop) · [Repository layout](#repository-layout) · [Bring your own harness](omnigent/bring-your-own-harness.md)
+[**Start the workshop**](worktrees/README.md) · [Prerequisites](#before-the-workshop) · [Repository layout](#repository-layout) · [Bring your own harness](omnigent/bring-your-own-harness.md) · [Omnigent docs](https://omnigent.ai/docs)
 
 </div>
 
@@ -34,7 +34,7 @@ Two tools address this:
 | Tool | What it solves |
 | --- | --- |
 | **Git worktrees** | Each agent gets its own branch *and* working directory, so parallel runs never collide on the same files. In Git since 2015 (v2.5); far more useful now that several agents work on one codebase at once. |
-| **[Omnigent](https://github.com/omnigent-ai/omnigent)** | An open-source (Apache 2.0) meta-harness from Databricks that sits above the coding agents and keeps policies, sessions, and review in one place. |
+| **[Omnigent](https://github.com/omnigent-ai/omnigent)** | An open-source (Apache 2.0) meta-harness from Databricks that sits above the coding agents and keeps policies, sessions, and review in one place. [Docs](https://omnigent.ai/docs) |
 
 > **Your coding agent, not ours.** The demos run on Claude Code and the Claude Agent SDK because the presenter uses them. Nothing depends on that: each agent names its harness on one line, and everything around it works the same for Codex, OpenCode, Pi, or your own agent. [Bring your own harness](omnigent/bring-your-own-harness.md) shows the swap.
 
@@ -122,7 +122,7 @@ uv tool install --python 3.12 omnigent
 omnigent setup
 ```
 
-Other install options: [Module 2, Lab 1](omnigent/labs/01-install-and-setup.md).
+Other install options: [Module 2, Lab 1](omnigent/labs/01-install-and-setup.md) or the [Omnigent docs](https://omnigent.ai/docs).
 
 **2. Clone this repo:**
 
