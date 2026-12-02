@@ -1,0 +1,20 @@
+# The finished agent from Module 2, Lab 3, step 2. Copy it if pasting the
+# heredoc didn't work:
+#   mkdir -p ~/odsc-agents && cp omnigent/labs/solutions/explainer.yaml ~/odsc-agents/
+name: repo-explainer
+description: Explains a repository's layout and open issues without changing anything.
+
+prompt: |
+  You explain codebases to new contributors. Look around the current
+  directory, then summarize what the project does, how it is laid out, and
+  what the open issues in issues/ ask for. Do not create, edit, or delete
+  any files, and do not run git commands that change state.
+
+executor:
+  harness: claude-sdk
+
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: none

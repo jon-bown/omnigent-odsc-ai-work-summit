@@ -155,7 +155,16 @@ Not using Claude? Replace the last command with `omnigent run --harness <yours> 
 3. **[Module 3: Putting them together, with guardrails](guardrails/README.md)**
 4. **[Module 4: Review and next steps](review/README.md)**
 
-The **live path** is one lab per module: Module 1 Lab 1, Module 2 Lab 3 steps 1–6, Module 3 Lab 3, and Module 4 Lab 4. Everything else is for afterwards.
+The **live path** is one lab per module. The slides number the labs 1–4; the folders number them within each module, so use this table to find the file:
+
+| Slide | File | In the workshop | Time |
+| --- | --- | --- | --- |
+| Lab 1 | [`worktrees/labs/01-first-worktree.md`](worktrees/labs/01-first-worktree.md) | all of it | ~5 min |
+| Lab 2 | [`omnigent/labs/03-first-agent.md`](omnigent/labs/03-first-agent.md) | steps 1–6 | ~7 min |
+| Lab 3 | [`guardrails/labs/01-guardrails-live.md`](guardrails/labs/01-guardrails-live.md) | all of it | ~8 min |
+| Lab 4 | [`review/labs/01-review-and-merge.md`](review/labs/01-review-and-merge.md) | all of it | ~5 min |
+
+Everything else is for afterwards.
 
 ---
 
