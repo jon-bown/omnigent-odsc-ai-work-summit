@@ -103,28 +103,50 @@ You'll leave with a demo repository, policy examples, and a sense of where Omnig
 
 ## Before the workshop
 
-- **Git 2.38+** (`git --version`); older versions lack some conveniences used here.
-- **Python 3** with `pytest` (the practice repo is a tiny Python project)
-- **bash** or **zsh** (macOS, Linux, or WSL on Windows)
-- **[Omnigent](https://github.com/omnigent-ai/omnigent)** 0.24+ and **`tmux`**: see [Module 2, Lab 1](omnigent/labs/01-install-and-setup.md)
-- **A coding agent you already use**, installed and signed in: Claude Code, Codex, OpenCode, Pi, or any other harness Omnigent supports (or just a model provider for a headless harness). The demos use Claude Code, plus Codex where installed; see [Bring your own harness](omnigent/bring-your-own-harness.md).
-- *Optional:* a GitHub account and the [`gh` CLI](https://cli.github.com/), only for the take-home PR review (`repo-agents/scripts/review-pr.sh`). No live lab needs them.
+You need macOS, Linux, or WSL, plus:
 
-Then self-check:
+| Tool | Check |
+| --- | --- |
+| Git 2.38+ | `git --version` |
+| Python 3 with `pytest` | `python3 -m pytest --version` |
+| `uv` | `uv --version` |
+| `tmux` | `tmux -V` |
+| A coding agent you use, signed in (Claude Code, Codex, OpenCode, Pi, …) | `claude --version`, `codex --version`, … |
+
+The demos use Claude Code. Any harness Omnigent supports works: see [Bring your own harness](omnigent/bring-your-own-harness.md). The `gh` CLI is only needed for the take-home PR review.
+
+**1. Install Omnigent** (0.24+) and connect a model provider:
+
+```bash
+uv tool install --python 3.12 omnigent
+omnigent setup
+```
+
+Other install options: [Module 2, Lab 1](omnigent/labs/01-install-and-setup.md).
+
+**2. Clone this repo:**
 
 ```bash
 git clone https://github.com/jon-bown/omnigent-odsc-ai-work-summit.git
 cd omnigent-odsc-ai-work-summit
-./worktrees/scripts/setup-sandbox.sh      # builds a throwaway practice repo
-./omnigent/scripts/check-agent.sh omnigent/agents/*.yaml omnigent/agents/examples/*.yaml omnigent/agents/examples/*/
-omnigent run omnigent/agents/hello.yaml -p "Reply with exactly: hello from omnigent" < /dev/null
-# not using Claude? run the same check on yours: uncomment, and replace codex with your harness (pi, opencode, ...):
-# omnigent run --harness codex -p "Reply with exactly: hello from omnigent" < /dev/null
 ```
 
-If the sandbox prints a worktree list, every agent shows `✓`, and the last command prints `hello from omnigent`, you're ready.
+**3. Check that everything works:**
 
-> **`omnigent` or `omni`:** both names are the same CLI, so `omni run …` works wherever this workshop says `omnigent run …`. `omni`, `omnigent`, and `omnigent start` all start Omnigent and open its web UI.
+```bash
+./worktrees/scripts/setup-sandbox.sh
+./omnigent/scripts/check-agent.sh omnigent/agents/*.yaml omnigent/agents/examples/*
+omnigent run omnigent/agents/hello.yaml -p "Reply with exactly: hello from omnigent" < /dev/null
+```
+
+You're ready when:
+- the sandbox script prints a worktree list;
+- every agent shows `✓`;
+- the last command prints `hello from omnigent`.
+
+Not using Claude? Replace the last command with `omnigent run --harness <yours> -p "Reply with exactly: hello from omnigent" < /dev/null` (for example `codex`, `pi`, or `opencode`).
+
+> `omni` is the same CLI as `omnigent`, so `omni run …` works anywhere this workshop says `omnigent run …`.
 
 ## Start here
 
