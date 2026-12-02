@@ -26,7 +26,8 @@
 #                  a cheaper model keeps the run to a few cents)
 #   --fix          issue lanes fix and commit instead of only planning
 #   --tag TAG      names this run's branches and titles (default: a timestamp)
-#   --clean TAG    remove that run's worktrees and branches (sessions stay)
+#   --clean TAG    remove every tour/TAG/* branch and its worktree, wherever it
+#                  is (including a clone's); the sessions stay
 #
 # Environment:
 #   SANDBOX        the sandbox repo (default: ~/odsc-worktrees-sandbox/shop-api)
@@ -74,16 +75,20 @@ check_tag() {
 
 if [[ -n "$CLEAN" ]]; then
   check_tag "$CLEAN"
-  for lane in "${LANES[@]}"; do
-    branch="tour/$CLEAN/$lane"
-    wt="$WT_ROOT/tour-$CLEAN-$lane"
-    if [[ -d "$wt" ]]; then
-      git -C "$SANDBOX" worktree remove --force "$wt" && echo "removed $wt"
+  # Every branch under tour/<tag>/, including ones the web UI's clone dialog made.
+  # Worktree paths come from git itself, matched by branch, never built from input.
+  found=0
+  while IFS= read -r branch; do
+    found=1
+    path="$(git -C "$SANDBOX" worktree list --porcelain | awk -v ref="refs/heads/$branch" '
+      /^worktree / { p = substr($0, 10) }
+      $0 == "branch " ref { print p }')"
+    if [[ -n "$path" && "$path" != "$SANDBOX" ]]; then
+      git -C "$SANDBOX" worktree remove --force "$path" && echo "removed $path"
     fi
-    if git -C "$SANDBOX" show-ref --verify --quiet "refs/heads/$branch"; then
-      git -C "$SANDBOX" branch -D "$branch" >/dev/null && echo "deleted branch $branch"
-    fi
-  done
+    git -C "$SANDBOX" branch -D "$branch" >/dev/null && echo "deleted branch $branch"
+  done < <(git -C "$SANDBOX" for-each-ref --format='%(refname:short)' "refs/heads/tour/$CLEAN/")
+  [[ $found -eq 1 ]] || echo "No tour/$CLEAN/* branches found."
   echo "The sessions stay in the web UI; archive them there if you like."
   exit 0
 fi
@@ -137,6 +142,6 @@ cat <<MSG
 Started 4 sessions ($AGENT_LABEL), one per worktree under:
   $WT_ROOT
 Open the web UI (http://127.0.0.1:6767): they're titled "tour $TAG · …".
-Some will wait for you to approve a command; answer from the session.
+If one stops to ask before running a command, answer it in that session.
 Clean up later: seed-web-tour.sh --clean $TAG
 MSG

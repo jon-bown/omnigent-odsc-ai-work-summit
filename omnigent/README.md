@@ -173,7 +173,7 @@ Each harness accepts different effort values. Claude takes `low`–`max`, Codex 
 | [`effort-tuned/`](agents/examples/effort-tuned/) | model + reasoning effort per agent: `high` for the fix, `low` for the review |
 | [`codex-effort/`](agents/examples/codex-effort/) | Codex at a pinned effort |
 | [`second-opinion/`](agents/examples/second-opinion/) | one question, two answerers on different models, compared (see §6) |
-| [`scheduled-digest/`](agents/examples/scheduled-digest/) | a read-only agent for automations, with a hard spend cap and no approvals (Lab 6) |
+| [`scheduled-digest/`](agents/examples/scheduled-digest/) | an agent for automations, instructed to only read, with a hard spend cap and no approvals (Lab 6) |
 
 ### Two file formats
 

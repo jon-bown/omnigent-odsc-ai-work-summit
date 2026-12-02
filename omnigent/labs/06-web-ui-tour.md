@@ -11,10 +11,13 @@ From the repo root:
 
 ```bash
 export PATH="$PWD/worktrees/scripts:$PWD/omnigent/scripts:$PATH"
+REPO="$PWD"
 setup-sandbox.sh --force        # deletes and rebuilds ~/odsc-worktrees-sandbox
 ```
 
 Open the web UI at http://127.0.0.1:6767.
+
+> **Your harness, not ours.** The examples use Claude Code because the presenter does. Wherever a step names Claude Code or Codex, use any harness you have installed and signed in: [Bring your own harness](../bring-your-own-harness.md).
 
 ## 0. Seed four sessions, one per worktree
 
@@ -36,6 +39,8 @@ The sessions appear in the sidebar as **tour demo · issue-1** and so on. Each o
 
 > **Not using Claude?** `--agent codex` (or any `omnigent <agent>` name) starts the four sessions on that agent instead; `--agent-id <id>` runs an installed agent (`omnigent agent list`). Leave out `--model` to use the agent's default. Only `--agent claude` was run for this lab.
 
+The prompts ask each agent to stay read-only, but that's an instruction, not a rule anything enforces. In our runs none of them changed a file. If one stops to ask before running a command, answer it in that session.
+
 ## 1. Session grid: four live chats side by side
 
 Drag the four **tour demo** sessions from the sidebar into the open conversation. The grid holds up to four chats ("Drag sessions into a conversation to see up to four live chats at once," in the UI). Send a follow-up in one pane, for example:
@@ -50,7 +55,7 @@ Watch it answer in its pane while the others stay put.
 
 Open **tour demo · issue-1**. In its header menu (**⋯**), choose **Fork**. The **Clone session** dialog opens.
 
-1. **Agent:** pick another harness, for example **Codex** (the list shows every harness and installed agent).
+1. **Agent:** pick another harness you have installed and signed in, for example **Codex** (the list shows every harness and installed agent).
 2. Open **Advanced settings**. Under **Git worktree**, type a new branch name, for example `tour/demo/issue-1-codex`.
 3. Click **Clone & start**.
 
@@ -64,13 +69,13 @@ To branch from an earlier point instead of the end, use **Fork from here** on a 
 
 **The usage page is off by default in 0.24.0** (`usage_page: false` in the server's `/v1/info`). It's a release feature: a server started with `OMNIGENT_FEATURES=usage_page` shows it, and then it's at `/usage` in the web UI. We haven't restarted a server with it on, so we haven't seen the page.
 
-Without it, the same numbers are one command away (Lab 2, §3):
+Without it, the same numbers are one command away ([Lab 2](02-cli-tour.md) covers it):
 
 ```bash
 omnigent usage
 ```
 
-For the four sessions above on Sonnet, it listed each session at **$0.075–0.085**, all on `claude-sonnet-5-5`. One caveat: native harnesses report one running total per session and attribute it to the model in use, so a session that switched models mid-run shows a snapshot per model, not each model's own spend.
+For the four sessions above on Sonnet, it listed each session at **$0.075–0.085**, all on `claude-sonnet-5-5`. One caveat, from `omnigent usage --help` (we didn't test it): native harnesses report one running total per session and attribute it to the model in use, so a session that switched models mid-run shows a snapshot per model, not each model's own spend.
 
 ## 4. Import chats a team already has
 
@@ -79,9 +84,12 @@ Make a throwaway Claude Code chat in the sandbox, then import **only that chat**
 ```bash
 cd ~/odsc-worktrees-sandbox/shop-api
 claude -p --model haiku "Reply with exactly: import-demo-42"
-ls -t ~/.claude/projects/*odsc-worktrees-sandbox-shop-api/*.jsonl | head -1   # its file name is the session id
-omnigent import --harness claude --session <that-id>
+ID=$(basename "$(ls -t ~/.claude/projects/*odsc-worktrees-sandbox-shop-api/*.jsonl | head -1)" .jsonl)
+echo "$ID"                                  # the chat's session id: its file name without .jsonl
+omnigent import --harness claude --session "$ID"
 ```
+
+That's Claude Code's layout. For another harness, find its session id the way its own docs describe, and pass `--harness codex`, `opencode`, `pi`, … (only `claude` was run here).
 
 ```
 Imported 2 item(s) into http://127.0.0.1:6767/c/1693fb87…
@@ -90,22 +98,21 @@ Imported 2 item(s) into http://127.0.0.1:6767/c/1693fb87…
 Open the link: the chat is now an ordinary Omnigent session, with its history. You could fork it onto another harness (§2).
 
 - Importing the same chat again is refused (`409: This claude session already exists`) unless you add `--force`, which replaces the earlier import.
-- `--harness codex` works the same way for Codex chats (not run here).
 - **Use `--session`, not `--last N`, on a work laptop.** `--last` takes your N most recent chats from *any* project, and would put them on the server.
 
 *Checked:* the commands and output above, on Claude Code.
 
 ## 5. Automations: an agent on a schedule, with a spend cap per run
 
-The agent: [`../agents/examples/scheduled-digest/`](../agents/examples/scheduled-digest/). It reads the repo and replies with a short digest of the branch, the latest commit and the open issues. It never edits anything. Its `config.yaml` has a hard cap (`max_cost_usd: 0.25`) and a tool-call cap, and **no** `ask` thresholds: nobody is watching an automation, so an approval would never be answered.
+The agent: [`../agents/examples/scheduled-digest/`](../agents/examples/scheduled-digest/). It reads the repo and replies with a short digest of the branch, the latest commit and the open issues. Its instructions tell it not to change anything. That's a request, not a rule: it has an unrestricted shell (`sandbox: none`), and its policies limit spend and tool calls, not writes. Its `config.yaml` has a hard cap (`max_cost_usd: 0.25`) and a tool-call cap, and **no** `ask` thresholds: nobody is watching an automation, so an approval would never be answered.
 
 Install it, so the Automations page can pick it:
 
 ```bash
-omnigent agent add omnigent/agents/examples/scheduled-digest     # from the repo root
+omnigent agent add "$REPO/omnigent/agents/examples/scheduled-digest"
 ```
 
-In the web UI, open **Automations** in the sidebar and create one:
+In the web UI, open **Automations** in the sidebar and create one. *We created ours through the API this form calls, so the field labels below come from Omnigent's docs and API, not from the form itself. Check them against the form before demoing.*
 
 | Field | Value |
 | --- | --- |
@@ -124,7 +131,7 @@ There are two spend caps here, and either one works on its own:
 - the automation's own **spend limit** (`max_cost_usd` on the task), which applies to every run of that automation, whatever agent it uses
 - the agent's `cost_budget` policy, which applies wherever the agent runs. It's per session, so with "a new session each run" it's per run.
 
-Both stop a run at the next check after crossing the limit, not at the exact cent. Neither was pushed past its limit in this test.
+Both are meant to stop a run at the next check after crossing the limit, not at the exact cent. Neither was pushed past its limit in this test, and neither was the tool-call cap (20; our run used 2), so we don't know yet whether hitting it denies the call or asks. An ask would stall an unattended run.
 
 **Event triggers** (a new GitHub issue, Jira ticket, Slack message, Linear issue, PagerDuty incident) are trigger templates in the same Automations page. Each one saves an ordinary automation that polls the source (every 10 minutes on this server) and needs that service connected first, usually through an MCP server. **None were tried for this lab.**
 
@@ -133,7 +140,7 @@ Both stop a run at the next check after crossing the limit, not at the exact cen
 ## 6. Clean up
 
 ```bash
-seed-web-tour.sh --clean demo     # removes the four worktrees and tour/demo/* branches
+seed-web-tour.sh --clean demo     # removes every tour/demo/* branch and its worktree, including §2's clone
 ```
 
 The sessions stay in the web UI; archive them from the sidebar. Remove the automation if you didn't already, and `omnigent agent remove scheduled-digest` if you're done with the agent.

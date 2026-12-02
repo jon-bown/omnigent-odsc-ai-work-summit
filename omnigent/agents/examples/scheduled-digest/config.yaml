@@ -2,7 +2,9 @@
 # Format: directory bundle (spec_version: 1), because the guardrails below are
 # only verified in this format (see guardrails/README.md).
 #
-# It reads the repo and reports. It never edits, commits, or pushes.
+# It reads the repo and reports. Its instructions (AGENTS.md) say never to edit,
+# commit, or push, but that's a request: it has an unrestricted shell and its
+# policies cap spend and tool calls, not writes. Point it only at repos you trust.
 #
 # Install it so the Automations page can pick it, then schedule it there:
 #   omnigent agent add omnigent/agents/examples/scheduled-digest
@@ -16,7 +18,7 @@
 
 spec_version: 1
 name: scheduled-digest
-description: Reads the repo's open issues and recent commits and writes a short digest. Never changes anything.
+description: Reads the repo's open issues and recent commits and writes a short digest. Instructed not to change anything.
 
 executor:
   type: omnigent
