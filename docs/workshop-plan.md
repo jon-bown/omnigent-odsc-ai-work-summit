@@ -58,7 +58,7 @@
 | **Lab 3 (live, ~8 min)** | agents in their own worktrees, policies kicking in | [`guardrails/labs/01-guardrails-live.md`](../guardrails/labs/01-guardrails-live.md): one guarded agent on Issue 3 trips the spend warning, then the push gate; approve one, refuse one |
 | What to watch for | each policy kicking in live | spend warning (lab), push gate (lab), dispatch cap (your polly demo), force-push denied (lab step 5) |
 
-**How the concurrency limit is shown:** as the dispatch cap in your polly demo, not in the attendee lab. Omnigent 0.23.0 has no setting that limits separate sessions; `spawn_bounds` limits how many workers an orchestrator starts per turn. Say it that way.
+**How the concurrency limit is shown:** as the dispatch cap in your polly demo, not in the attendee lab. Omnigent 0.24.0 has no setting that limits separate sessions; `spawn_bounds` limits how many workers an orchestrator starts per turn. Say it that way.
 
 **Take-home:** [§6, current limits](../guardrails/README.md#6-current-limits-read-before-you-promise-anything), [§7, other policies](../guardrails/README.md#7-other-policies-worth-knowing).
 

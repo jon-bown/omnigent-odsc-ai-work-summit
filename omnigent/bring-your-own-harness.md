@@ -52,9 +52,9 @@ executor:
     harness: codex          # bundle (a folder with config.yaml)
 ```
 
-The full list of harness IDs is in [Module 2 §3](README.md#3-two-kinds-of-harnesses). `omnigent --help` lists the launchers (as of 0.23.0): `omnigent claude`, `codex`, `opencode`, `pi`, `goose`, `kiro`, `qwen`, `kimi`, `devin`, `hermes`, `agy`. Only `claude` has been run for this workshop.
+The full list of harness IDs is in [Module 2 §3](README.md#3-two-kinds-of-harnesses). `omnigent --help` lists the launchers (as of 0.24.0): `omnigent claude`, `codex`, `opencode`, `pi`, `goose`, `kiro`, `qwen`, `kimi`, `devin`, `hermes`, `agy`. Only `claude` has been run for this workshop.
 
-**2. The model.** A pinned model has to be one the harness can run. Either remove `model:` (Omnigent then uses your provider's default), or pin one of the right family. Omnigent's rule, from calling its `model_family_mismatch` check in 0.23.0 (none of these harnesses except Claude's has been run here):
+**2. The model.** A pinned model has to be one the harness can run. Either remove `model:` (Omnigent then uses your provider's default), or pin one of the right family. Omnigent's rule, from calling its `model_family_mismatch` check in 0.24.0 (none of these harnesses except Claude's has been run here):
 
 | Harness | Runs |
 | --- | --- |
@@ -108,7 +108,7 @@ Omnigent itself loads that file without complaint. It would fail only when you s
 | 2. Lab 3 (first agent) | `claude-sdk`, then `claude-native` | the same exercise with your pair, for example `codex` then `codex-native` |
 | 2. Lab 4 (agent per issue) | Claude Code, Codex, `claude-sdk` | any three harnesses, or one harness three times |
 | 2. Lab 5 (polly, debby) | Omnigent's bundled agents | polly uses whichever coding agents are installed. Debby is built for one Claude and one OpenAI head; for a single vendor, use [`second-opinion/`](agents/examples/second-opinion/) |
-| 3. Lab 3 (guardrails) | `claude-sdk` + Sonnet | **use a headless harness** (`claude-sdk`, `codex`, `pi`, …). On a native TUI, policy approvals go through the vendor's hook. In testing, an ask through Claude Code's hook (polly's workers) stopped the agent instead of waiting; other native TUIs are untested, so assume the same. Pin a model that costs enough to pass the $0.05 warning, or lower it |
+| 3. Lab 3 (guardrails) | `claude-sdk` + Sonnet | **use a headless harness** (`claude-sdk`, `codex`, `pi`, …). On a native TUI, policy approvals go through the vendor's hook. In testing, an ask through Claude Code's hook (polly's workers) never let the worker carry on: in 0.23.0 it stopped the worker. In 0.24.0 the ask reached polly's terminal, but after it was approved one worker ended as cancelled and neither worker changed a file. Other native TUIs are untested, so assume the same. Pin a model that costs enough to pass the $0.05 warning, or lower it |
 | 4. Lab 4 (review) | `branch-reviewer` on Sonnet | `review-branch.sh --model <m>`, or change the reviewer's harness for a cross-vendor review |
 
 ## 5. What has been verified

@@ -4,7 +4,7 @@
 
 *For whoever presents the ODSC AI for Work Summit workshop. Read with the [workshop plan](workshop-plan.md) (what's on each slide) and the [verification log](verification-log.md) (what's proven).*
 
-Everything below assumes **Omnigent 0.23.0**. If a newer release is out by the day, rehearse on it, because policy behavior is the part most likely to change.
+Everything below assumes **Omnigent 0.24.0**. If a newer release is out by the day, rehearse on it, because policy behavior is the part most likely to change.
 
 ---
 
@@ -92,11 +92,11 @@ Paste:
 2. **polly's tool calls:** the third `sys_session_send` returns `Denied by policy: Exceeded 2 worker dispatches this turn; fan out in waves (collect the running batch before dispatching more).` That's the concurrency policy.
 3. **Later:** when the first two report back, polly starts the third, in the next wave. (⬜ Not yet observed. Rehearse it.)
 
-**Say about it:** "That's how you limit how many agents run at once in Omnigent 0.23.0: put them under one orchestrator and cap its waves. There's no setting that caps separate sessions yet."
+**Say about it:** "That's how you limit how many agents run at once in Omnigent 0.24.0: put them under one orchestrator and cap its waves. There's no setting that caps separate sessions yet."
 
 **Cost and time:** about $1–2, a few minutes. Let it run while you introduce the lab; come back to it for step 3.
 
-**Why this demo has no spend warning or push gate:** in testing, polly's Claude Code workers stopped when a policy asked, instead of waiting for an answer. Lab 3 shows both on a single agent, where they work.
+**Why this demo has no spend warning or push gate:** in testing, an ask never let polly's Claude Code workers carry on: on 0.23.0 they stopped, and on 0.24.0 one ended as cancelled even after the ask was approved. Lab 3 shows both on a single agent, where they work.
 
 ### Lab 3, live (~8 min)
 
@@ -136,7 +136,7 @@ Paste:
 | An approval never appears | Is the session **interactive**? Approvals don't work in `-p` runs. Is the web UI open on the right session? |
 | A push went through without asking | Check they're running `guardrails/agents/homegrown-guarded`, not Module 2's `homegrown.yaml` (which has no policies) |
 | The spend warning didn't fire | The fix cost under $0.05 (for example on a cheaper model). Send another message; or lower `ask_thresholds_usd` in a copy of the agent |
-| polly's workers stop with `PreToolUse:Bash hook error` | an **ask** policy reached native workers. Use `polly-capped`, which has none |
+| polly's workers stop (`PreToolUse:Bash hook error`), or end as cancelled | an **ask** policy reached native workers. Use `polly-capped`, which has none |
 | Someone's Module 3 agents didn't finish | Module 4 starts from `seed-agent-branches.sh`, so they're not blocked |
 | The provider is rate-limited or down | Present from your screen. Every lab has its expected output in the doc |
 
@@ -157,10 +157,10 @@ These weren't verified while building the materials, either because they need a 
 **Module 3**
 - [ ] **Spend warning, approve and continue:** in Lab 3 step 4, approve the warning. Does the agent carry on and reach the push?
 - [ ] **Web UI approval cards:** do the spend and push approvals appear as cards in the web UI, and does clicking approve or refuse work?
-- [ ] **Unanswered approval:** in testing, one was still waiting after 13 minutes despite `ask_timeout: 600`. Check it on your release; if it still waits, tell the room to answer every approval.
+- [ ] **Unanswered approval:** in testing, one was still waiting after 13 minutes despite `ask_timeout: 600` (0.23.0), and after 4 minutes despite `ask_timeout: 60` (0.24.0). Check it on your release; if it still waits, tell the room to answer every approval.
 - [ ] **Force-push, live:** Lab 3 step 5. Denied without asking?
 - [ ] **polly second wave:** in the fan-out demo, does polly start the third issue after the first two report back?
-- [ ] **polly with an ask policy on workers:** optional. Confirms the "native workers stop" limit is still true on your release. If it's fixed, the demo can show the push gate on workers too.
+- [ ] **polly with an ask policy on workers:** optional. Confirms the "native workers don't carry on" limit is still true on your release. If it's fixed, the demo can show the push gate on workers too.
 - [ ] **Add-policy dialog:** add a policy to a session in the web UI. Does it apply to that session's next action?
 - [ ] **Shared session:** how do you share a session on the local server, and what does a second viewer see? Can they approve?
 

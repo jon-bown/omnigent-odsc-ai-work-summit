@@ -162,7 +162,7 @@ Try changing it:
 
 Polly's bundled guardrails **don't ask before `git push` or `gh pr merge`** (`blast_radius` has `gate_pushes: false`). On a repo with a remote, her workers push and open PRs on their own. Make a copy that asks first.
 
-> **This step changes the policy decision, which you'll confirm below. It doesn't yet give you a working gate on polly's workers.** In testing (Omnigent 0.23.0), polly's Claude Code workers *stopped* when a policy asked, with `PreToolUse:Bash hook error`, instead of waiting for an approval. We saw it with a spend warning, and the push gate goes through the same hook. Keep using the remote-less sandbox, and don't rely on this gate for a real repository. [Module 3](../../guardrails/README.md#6-current-limits-read-before-you-promise-anything) shows the push gate working on a single agent.
+> **This step changes the policy decision, which you'll confirm below. It doesn't yet give you a working gate on polly's workers.** In testing, an ask on polly's Claude Code workers never let them carry on. On 0.23.0 they *stopped* with `PreToolUse:Bash hook error`. On 0.24.0 the ask reached polly's terminal, but after it was approved one worker ended as cancelled and neither changed a file. We saw it with a spend warning, and the push gate goes through the same hook. Keep using the remote-less sandbox, and don't rely on this gate for a real repository. [Module 3](../../guardrails/README.md#6-current-limits-read-before-you-promise-anything) shows the push gate working on a single agent.
 
 ```bash
 copy-bundled-agent.sh polly ~/odsc-agents/polly-gated
@@ -222,7 +222,7 @@ git commit -m 'Issue 1: fix'                     ALLOW              ALLOW
 python3 -m pytest -q                             ALLOW              ALLOW
 ```
 
-Your edit turned the two outward-facing actions, pushing and merging, from **ALLOW** into **ASK**. Force-push is denied either way, and local work is never slowed down. In Omnigent's policy model an ASK parks the action until you approve it. We verified the decision above. On polly's native workers an ask policy stops the worker instead of waiting (see the caution above), so Module 3 shows the push gate, the spend cap, and polly's dispatch cap separately, where each one works.
+Your edit turned the two outward-facing actions, pushing and merging, from **ALLOW** into **ASK**. Force-push is denied either way, and local work is never slowed down. In Omnigent's policy model an ASK parks the action until you approve it. We verified the decision above. On polly's native workers an ask policy doesn't let the worker carry on, even once it's approved (see the caution above), so Module 3 shows the push gate, the spend cap, and polly's dispatch cap separately, where each one works.
 
 ## Discuss
 

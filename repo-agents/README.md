@@ -37,7 +37,7 @@ What the wrapper does:
 6. With `--post`, publishes it as **one GitHub review with inline comments** on the lines they're about. See [Comments on the PR](#comments-on-the-pr).
 
 What it reviews against is in [`pr-reviewer/AGENTS.md`](pr-reviewer/AGENTS.md):
-- accuracy about Omnigent 0.23.0, including the facts this repo has already verified
+- accuracy about Omnigent 0.24.0, including the facts this repo has already verified
 - commands that are safe to paste: `python3`, portable `sed`, the right `cwd`, sandbox-only
 - script hygiene and security
 - cross-references between modules

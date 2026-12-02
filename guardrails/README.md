@@ -13,7 +13,7 @@ By the end you'll be able to:
 
 **Time:** about 20 minutes: 10 of concepts and demo, 8 of lab.
 
-> **The behaviors described as "what we saw" were run against Omnigent 0.23.0** (see the [verification log](../docs/verification-log.md)). Everything else, including the session and server levels, the other phases, and §7, comes from Omnigent's source and documentation, and is marked as not exercised. Omnigent is in alpha and policies are changing fast; re-check on the release you teach with.
+> **The behaviors described as "what we saw" were run against Omnigent 0.24.0** (most were first run on 0.23.0 and re-run on 0.24.0; see the [verification log](../docs/verification-log.md)). Everything else, including the session and server levels, the other phases, and §7, comes from Omnigent's source and documentation, and is marked as not exercised. Omnigent is in alpha and policies are changing fast; re-check on the release you teach with.
 
 ---
 
@@ -99,7 +99,7 @@ What we saw:
 ```
 
 - **What it caps:** how many workers an **orchestrator** starts in one turn. When polly tried to start a third, she got: `Denied by policy: Exceeded 2 worker dispatches this turn; fan out in waves (collect the running batch before dispatching more).`
-- **What it doesn't cap:** separate `omnigent run` sessions you start yourself. Nothing in Omnigent 0.23.0 limits those. A sub-agent's `max_sessions` setting is only a hint in the tool description the lead agent reads; nothing enforces it. **So "limit how many agents run at once" means: put the agents under one orchestrator and cap its waves.** That's what the demo shows.
+- **What it doesn't cap:** separate `omnigent run` sessions you start yourself. Nothing in Omnigent 0.24.0 limits those. A sub-agent's `max_sessions` setting is only a hint in the tool description the lead agent reads; nothing enforces it. **So "limit how many agents run at once" means: put the agents under one orchestrator and cap its waves.** That's what the demo shows.
 
 ### Push approval: `blast_radius`
 
@@ -138,11 +138,11 @@ What we saw live, in an interactive session pushing to a local `origin`:
 
 | Limit | What happens | Do this instead |
 | --- | --- | --- |
-| **Headless runs can't be approved.** | In `omnigent run … -p "…" < /dev/null`, an ASK resolved as **deny** about 30 seconds in, before its `ask_timeout`, and an approval sent after that did nothing. | Run guarded agents interactively (the REPL or a native TUI) with the web UI open. In CI, use only **deny** rules, not **ask**. |
-| **Native workers stop on an ASK.** | Under polly with a spend warning, each Claude Code worker got `PreToolUse:Bash hook error: budget: … Continue?`, then `[Request interrupted by user]`, and stopped. The ASK didn't wait for an answer. | Don't put **ask** rules on native workers (or tree-wide on a native fan-out) until you've verified them on your release. Use **deny** rules, or gate at the lead. The push gate on native workers goes through the same hook, and wasn't verified. |
+| **Headless runs can't be approved.** | In `omnigent run … -p "…" < /dev/null`, a gated `git push` was answered within a second, without waiting for `ask_timeout`. The harness then failed the turn, and the run exited without printing a reply. Nothing was pushed. (In 0.23.0 the same ASK resolved as **deny** about 30 seconds in.) | Run guarded agents interactively (the REPL or a native TUI) with the web UI open. In CI, use only **deny** rules, not **ask**. |
+| **ASKs on native workers don't let the worker carry on.** | Under polly with a spend warning, the Claude Code workers' `Bash` calls raised approval cards in polly's terminal. After one was approved (`a`), one worker ended as *cancelled*, neither worker changed a file, and polly reported she could no longer run tools. (In 0.23.0 each worker got `PreToolUse:Bash hook error: budget: … Continue?`, then `[Request interrupted by user]`, and stopped.) | Don't put **ask** rules on native workers (or tree-wide on a native fan-out) until you've verified them on your release. Use **deny** rules, or gate at the lead. The push gate on native workers goes through the same hook, and wasn't verified. |
 | **Single-file agents: policies load, but enforcement wasn't verified.** | `policies:` in a single `agent.yaml` parses. A single file also gets a **24-hour** default `ask_timeout`. | Use the bundle format (`config.yaml` with `guardrails:`) for anything you rely on, as this module's agent does. |
 | **Nothing caps separate sessions.** | Only `spawn_bounds` inside an orchestrator is enforced. | Run parallel agents under one orchestrator. |
-| **`ask_timeout` didn't end an interactive wait.** | With `ask_timeout: 600`, an unanswered push approval in an interactive session was still waiting after 13 minutes. The action didn't run, which is safe, but the agent sat there. | Answer every approval. Don't rely on the timeout to tidy up. |
+| **`ask_timeout` didn't end an interactive wait.** | With `ask_timeout: 600`, an unanswered push approval in an interactive session was still waiting after 13 minutes. On 0.24.0, with `ask_timeout: 60`, one was still waiting after 4 minutes. The action didn't run, which is safe, but the agent sat there. | Answer every approval. Don't rely on the timeout to tidy up. |
 | **Dollar amounts round to cents** in the warning text. | A $0.001 threshold reads "$0.00 passed the $0.00 warning threshold". | Use thresholds of at least a few cents. |
 
 Policies are evaluated by Omnigent, not by the harness, so the same YAML applies to Claude Code, Codex, or your own agent. `blast_radius` recognizes many harnesses' shell tools by name (`Bash`, `Shell`, `sys_os_shell`, `shell`, `terminal`, `developer__shell`). But everything in this module was observed on `claude-sdk` and `claude-native` only. See [Bring your own harness §5](../omnigent/bring-your-own-harness.md#5-what-has-been-verified).

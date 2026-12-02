@@ -14,7 +14,7 @@ By the end of this module you'll be able to:
 
 Time: about 60 minutes for the labs.
 
-> Tested against **Omnigent 0.23.0** on macOS. Omnigent is in alpha and moves fast. If a command's output looks different from what's shown here, `omnigent <command> --help` is the source of truth.
+> Tested against **Omnigent 0.24.0** on macOS. Omnigent is in alpha and moves fast. If a command's output looks different from what's shown here, `omnigent <command> --help` is the source of truth.
 
 ---
 
@@ -58,7 +58,7 @@ omnigent start    # the explicit form; use this one in scripts
 
 `omni start` works too. Bare `omni`/`omnigent` only means "start" when you're typing in a terminal. From a script or CI job (no terminal), it prints help instead, so scripts should always say `omnigent start`. To start *and* open an agent session in one step, name the agent: `omnigent run agent.yaml`, or the shorthand `omni agent.yaml`.
 
-> The upstream README describes bare `omnigent` as opening a chat session. In 0.23.0 it starts Omnigent in the background instead. We checked the CLI source.
+> The upstream README describes bare `omnigent` as opening a chat session. In 0.24.0 it starts Omnigent in the background instead. We checked the CLI source.
 
 ### What's running
 
@@ -189,7 +189,7 @@ You'll see two shapes of agent config in the wild:
 - **Single file** (`agent.yaml`, above): what the upstream README teaches, and what the three workshop agents use. Simple to read and diff.
 - **Directory bundle**: a folder with `config.yaml` (it starts with `spec_version: 1`), an `AGENTS.md` that's picked up as the instructions automatically, and optional `skills/` and sub-`agents/` folders. Omnigent's bundled `polly` and `debby` use this format, and you can install a bundle for your team with `omnigent agent add`.
 
-**They don't honor the same settings.** In 0.23.0 a single file silently ignores `reasoning_effort`, `context_window`, `params`, and `async`. We confirmed this by running the same agent both ways and reading back what each session recorded. **Need reasoning effort? Use a bundle.** The [format table](agent-parameters.md#pick-a-format-first-the-one-surprise) has the details.
+**They don't honor the same settings.** In 0.24.0 a single file silently ignores `reasoning_effort`, `context_window`, `params`, and `async`. We confirmed this on 0.23.0 by running the same agent both ways and reading back what each session recorded, and on 0.24.0 with Omnigent's loader. **Need reasoning effort? Use a bundle.** The [format table](agent-parameters.md#pick-a-format-first-the-one-surprise) has the details.
 
 ### Things the loader won't tell you
 
@@ -216,7 +216,9 @@ $ omnigent/scripts/check-agent.sh omnigent/agents/*.yaml omnigent/agents/example
 Omnigent can wrap an agent in an OS sandbox (`darwin_seatbelt` on macOS, `bubblewrap` on Linux) that limits writes to `write_paths`. It's natural to want "this agent can only write inside its worktree." Two things get in the way today:
 
 - **A worktree's git data lives outside the worktree.** Its index and new objects are written under the *main* checkout's `.git/` (`shop-api/.git/worktrees/<name>/`). `write_paths` can't point there, since it only accepts paths inside the workspace. So a sandboxed agent can edit files but can't `git add` or `git commit`.
-- **On macOS, sandboxed `claude-sdk` failed to start in our testing** (Omnigent 0.23.0), with `EPERM: operation not permitted, open '/tmp/claude-<uid>'` (your numeric user id, from `id -u`): the Claude CLI's temp directory isn't granted.
+- **The sandbox hides `.git` too.** Hidden files in the workspace are blocked unless the sandbox lists them in `cwd_allow_hidden`, so by default git can't even open the repository: `fatal: not a git repository`. With `cwd_allow_hidden: [".git"]`, a sandboxed agent committed in an ordinary checkout. In a worktree it still failed (`fatal: not a git repository: (null)`) for the reason above. On our Mac, Xcode's `/usr/bin/git` couldn't start inside the sandbox at all, because the sandbox blocks Xcode's own files.
+
+> Sandboxed `claude-sdk` does start on macOS in 0.24.0. In 0.23.0 it failed with `EPERM … open '/tmp/claude-<uid>'`. 0.24.0 also refuses, at startup, any sandbox policy a harness can't enforce, and `sandbox: type: none` opts out. If an existing uv install has trouble starting sandboxed agents after the upgrade, the release notes suggest `uv tool upgrade --reinstall --link-mode copy omnigent`.
 
 So the workshop agents use `sandbox: type: none`, the same choice Omnigent's own `polly` makes for its coding sub-agents that work in worktrees. The layers that do the work here are:
 
