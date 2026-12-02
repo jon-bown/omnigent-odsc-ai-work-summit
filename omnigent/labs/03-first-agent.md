@@ -110,9 +110,9 @@ omnigent run ~/odsc-agents/explainer.yaml
 
 The Claude Code TUI opens with your prompt as its instructions. In the web UI it's another **repo-explainer** session on a different harness.
 
-**✅ Checkpoint:** `check-agent.sh` shows `harness=claude-native`, and the web UI lists two **repo-explainer** sessions, one per harness.
+**✅ Checkpoint:** `check-agent.sh` shows `harness=claude-native` (or your vendor's native pair), and the web UI now also lists a **repo-explainer** session on that harness, next to the ones from step 5.
 
-> **No native harness installed?** `claude-native` needs Claude Code installed and signed in (`codex-native` needs Codex, and so on). Without one, keep `claude-sdk` and watch this step on the presenter's screen. The point is that only the `harness:` line changes.
+> **No native harness installed?** A native harness (`claude-native`, `codex-native`, …) needs that vendor's CLI installed and signed in, plus `tmux`. Without one, keep your headless harness and watch this step on the presenter's screen. The point is that only the `harness:` line changes. [Bring your own harness](../bring-your-own-harness.md) lists each vendor's pair.
 
 > **Note:** edit the file, not a flag. `omnigent run <agent.yaml> --harness claude-native` is rejected with `--harness claude-native launches the Claude TUI and ignores an AGENT spec`.
 

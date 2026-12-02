@@ -130,7 +130,11 @@ git worktree list                    # back to one line: main
 
 `git worktree remove` only removes the folder, so each `remove` is followed by `git branch -d`.
 
-**Stuck?** If a worktree folder was deleted by hand, `git worktree prune` clears git's record of it. To start the lab over, run `setup-sandbox.sh --force` and go back to Step 1.
+**Stuck?** If a worktree folder was deleted by hand, `git worktree prune` clears git's record of it. To start the lab over, rebuild the sandbox and `cd` back into it (the rebuild deletes the folder you're in), then go back to Step 1:
+
+```bash
+cd ~ && setup-sandbox.sh --force && cd ~/odsc-worktrees-sandbox/shop-api
+```
 
 ## Check yourself
 

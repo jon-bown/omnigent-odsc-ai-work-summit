@@ -74,7 +74,10 @@ mkdir -p "$WT_ROOT"
 if [[ $BRANCH_EXISTS -eq 1 ]]; then
   echo "Branch $BRANCH exists; checking it out in a new worktree"
   git worktree add "$WT_PATH" "$BRANCH"
-  BASE_DESC="existing branch"
+  BASE_DESC="existing branch, at $(git rev-parse --short "refs/heads/$BRANCH")"
+  if [[ $# -ge 2 ]]; then
+    echo "note: $BRANCH already exists, so base '$BASE' was not used" >&2
+  fi
 else
   BASE_DESC="$BASE"
   if [[ "$BASE" == "HEAD" ]]; then
