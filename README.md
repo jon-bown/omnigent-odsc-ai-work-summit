@@ -75,8 +75,8 @@ You'll leave with a demo repository, policy examples, and a sense of where Omnig
 │   ├── cheatsheet.md          ← CLI and YAML reference
 │   ├── agents/                ← one agent file per harness + shared instructions
 │   │   └── examples/          ← pinned models, per-role models, reasoning effort, side-by-side agents
-│   ├── labs/                  ← install, CLI tour, first agent, agent per issue, polly & debby (+ solutions/)
-│   └── scripts/               ← check-agent.sh (validate agents), copy-bundled-agent.sh (customize polly/debby), omni-python.sh
+│   ├── labs/                  ← install, CLI tour, first agent, agent per issue, polly & debby, web UI tour (+ solutions/)
+│   └── scripts/               ← check-agent.sh (validate agents), copy-bundled-agent.sh (customize polly/debby), seed-web-tour.sh (Lab 6), omni-python.sh
 ├── guardrails/                ← Module 3: policies as code (spend cap, dispatch cap, push gate)
 │   ├── README.md              ← levels, decisions, the three policies, current limits
 │   ├── agents/                ← homegrown-guarded: the Lab 3 agent

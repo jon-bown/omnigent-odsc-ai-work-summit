@@ -232,4 +232,6 @@ Your edit turned pushing and merging from **ALLOW** into **ASK**. Force-push is 
 3. Polly's defaults let her workers push without asking. Who on your team should decide whether that's acceptable: the person running polly, the repo owner, or a platform team? Where should that decision live?
 4. Debby and `second-opinion` cost more than a single agent per question. Which decisions in your work are worth paying for two answers?
 
+**Optional:** [Lab 6: Web UI tour](06-web-ui-tour.md) shows the session grid, cloning, usage, import, and automations.
+
 **Next:** [Module 3: Putting them together, with guardrails](../../guardrails/README.md) turns the guardrails you just edited by hand into policies you trigger live, and shows where each one works today.

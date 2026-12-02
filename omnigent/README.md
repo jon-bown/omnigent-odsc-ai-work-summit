@@ -173,6 +173,7 @@ Each harness accepts different effort values. Claude takes `low`–`max`, Codex 
 | [`effort-tuned/`](agents/examples/effort-tuned/) | model + reasoning effort per agent: `high` for the fix, `low` for the review |
 | [`codex-effort/`](agents/examples/codex-effort/) | Codex at a pinned effort |
 | [`second-opinion/`](agents/examples/second-opinion/) | one question, two answerers on different models, compared (see §6) |
+| [`scheduled-digest/`](agents/examples/scheduled-digest/) | an agent for automations, instructed to only read, with a hard spend cap and no approvals (Lab 6) |
 
 ### Two file formats
 
@@ -281,6 +282,7 @@ Both are ordinary [bundles](agent-parameters.md#pick-a-format-first-the-one-surp
 | [Lab 3: Your first agent file](labs/03-first-agent.md) | Writing, validating, breaking, and running an agent YAML; swapping harnesses |
 | [Lab 4: One agent per issue](labs/04-agent-per-issue.md) | Running the three workshop agents in their worktrees and reviewing them in one place |
 | [Lab 5: Many agents, one problem](labs/05-multi-agent.md) | Running polly and debby, building a side-by-side agent, and copying polly to gate pushes |
+| [Lab 6: Web UI tour](labs/06-web-ui-tour.md) (optional) | A session grid, cloning a session onto another harness, the usage page, importing chats, and an automation with a spend cap |
 
 One-page reference: **[cheatsheet](cheatsheet.md)**. Every command and flag, by task: **[command guide](command-guide.md)**.
 
