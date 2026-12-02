@@ -62,7 +62,7 @@ The points it can run at (its **phases**):
 | **Agent** | the agent's author | `guardrails: policies:` in the agent's YAML, reviewed in a PR | every session of that agent, on any machine |
 | **Server** | a platform admin | `policies:` in the server config file (`omnigent server -c config.yaml`) | every agent and every session on that server |
 
-Upstream says the stricter levels win. This workshop sets policies **at the agent level**, which travels with the agent through code review. The session level is the web UI demo and the server level is the "where this goes next" slide; neither was exercised live (see the [rehearsal checklist](../docs/facilitator-guide.md#rehearsal-checklist)).
+Upstream says the stricter levels win. This workshop sets policies **at the agent level**, which travels with the agent through code review. The session level is the web UI demo and the server level is the "where this goes next" slide; neither was exercised live (see the [verification log](../docs/verification-log.md#policy-levels)).
 
 ## 4. The three policies in this module
 
@@ -130,9 +130,9 @@ What we saw live, in an interactive session pushing to a local `origin`:
 
 | | What | Who |
 | --- | --- | --- |
-| **Demo: fan-out with a dispatch cap** | polly on all three issues, capped at 2 workers per wave: the third waits for the next wave | you, on screen (see the [facilitator guide](../docs/facilitator-guide.md#module-3-demo-fan-out-with-a-cap)) |
+| **Demo: fan-out with a dispatch cap** | polly on all three issues, capped at 2 workers per wave: the third waits for the next wave | the presenter, on screen |
 | **[Lab 3: Guardrails, live](labs/01-guardrails-live.md)** | one guarded agent on Issue 3: trip the spend warning, then approve (or refuse) its push | every attendee, ~8 min, an estimated $0.10–0.30 each |
-| **Demo: shared session** | open the lab session from a second browser so a "product" or "security" reviewer can follow along | you, on screen (rehearse first) |
+| **Demo: shared session** | open the lab session from a second browser so a "product" or "security" reviewer can follow along | the presenter, on screen |
 
 ## 6. Current limits: read before you promise anything
 
