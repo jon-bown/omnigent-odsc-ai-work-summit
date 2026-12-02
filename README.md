@@ -135,7 +135,7 @@ cd omnigent-odsc-ai-work-summit
 
 ```bash
 ./worktrees/scripts/setup-sandbox.sh
-./omnigent/scripts/check-agent.sh omnigent/agents/*.yaml omnigent/agents/examples/*
+./omnigent/scripts/check-agent.sh
 omnigent run omnigent/agents/hello.yaml -p "Reply with exactly: hello from omnigent" < /dev/null
 ```
 

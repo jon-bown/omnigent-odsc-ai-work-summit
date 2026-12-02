@@ -17,13 +17,16 @@
 #     Omnigent server is running (set OMNI_CHECK_READINESS=0 to skip this)
 #
 # Usage:
-#   check-agent.sh omnigent/agents/*.yaml omnigent/agents/examples/*
+#   check-agent.sh                      # every workshop agent (omnigent/agents/ and its examples/)
+#   check-agent.sh <agent.yaml | agent-dir> [...]
 
 set -euo pipefail
 
 if [[ $# -eq 0 ]]; then
-  echo "usage: $(basename "$0") <agent.yaml | agent-dir> [...]" >&2
-  exit 2
+  # No arguments: check the workshop's own agents, from the repo root, so the
+  # paths print the same wherever this is run from.
+  cd "$(dirname "${BASH_SOURCE[0]}")/../.."
+  set -- omnigent/agents/*.yaml omnigent/agents/examples/*
 fi
 
 # The Python interpreter Omnigent is installed in (uv tool, pipx, Homebrew, venv).
