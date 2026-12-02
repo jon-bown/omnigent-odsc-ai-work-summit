@@ -2,7 +2,7 @@
 
 *What was tested before Modules 3 and 4 were written, how, and what we saw. Omnigent 0.23.0, macOS, Claude provider only (no Codex), 2026-11-28. Re-checked on **Omnigent 0.24.0** on 2026-12-01: see [the 0.24.0 re-check](#re-check-on-omnigent-0240-2026-12-01) at the end. The tables below are the original 0.23.0 runs.*
 
-Every claim in [Module 3](../guardrails/README.md) and [Module 4](../review/README.md) traces to a row here. **✅** means we ran it and saw the result. **🟡** means part of it was verified (the table says which part). **❌** means it doesn't work as you'd expect, and the docs say so. **⬜** means not tested; it's in the [rehearsal checklist](facilitator-guide.md#rehearsal-checklist).
+Every claim in [Module 3](../guardrails/README.md) and [Module 4](../review/README.md) traces to a row here. **✅** means we ran it and saw the result. **🟡** means part of it was verified (the table says which part). **❌** means it doesn't work as you'd expect, and the docs say so. **⬜** means not tested.
 
 Total cost of these tests: about **$3.10** across 16 sessions (the spike, polly's stopped run, the guarded-agent run, and the branch reviews).
 
