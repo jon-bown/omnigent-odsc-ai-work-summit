@@ -1,7 +1,7 @@
 # Module 2, Lab 3: Your first agent file (slide: Lab 2, steps 1–6)
 
 **Goal:** Write an agent YAML from scratch, validate it, break it on purpose, run it, and move it to a different harness by changing one line. Then tune its model and reasoning effort.
-**Time:** ~20 minutes.
+**Time:** ~20 minutes in all. **In the workshop: steps 1–6 only, ~7 minutes** (the slides call this Lab 2). Steps 7–10 are take-home.
 
 From the repo root, put the helper scripts on your `PATH` for this shell:
 
@@ -45,6 +45,8 @@ os_env:
 EOF
 ```
 
+Paste went wrong (a lost `EOF`, curly quotes)? Copy the finished file instead. From the workshop repo root: `mkdir -p ~/odsc-agents && cp omnigent/labs/solutions/explainer.yaml ~/odsc-agents/`
+
 `os_env` gives the agent the local filesystem and shell; without it the agent can only talk. ([Why `sandbox: none`](../README.md#5-why-sandbox-none).)
 
 > **Not using Claude?** Change `harness: claude-sdk` to your headless harness (`codex`, `pi`, `openai-agents`, …); the rest of the lab is the same. [Bring your own harness](../bring-your-own-harness.md) lists what else to check.
@@ -75,7 +77,7 @@ The last two are why `check-agent.sh` exists: a config that looks safe but silen
 
 ## 5. Run it
 
-From inside the sandbox repo. No sandbox (skipped Lab 2, or cleaned up)? Build it first: `setup-sandbox.sh --force` (this deletes and rebuilds `~/odsc-worktrees-sandbox`).
+From inside the sandbox repo. No `~/odsc-worktrees-sandbox/shop-api` (you skipped Module 1, or cleaned it up)? Build it first: `setup-sandbox.sh --force` (this deletes and rebuilds `~/odsc-worktrees-sandbox`).
 
 ```bash
 cd ~/odsc-worktrees-sandbox/shop-api
@@ -108,9 +110,19 @@ omnigent run ~/odsc-agents/explainer.yaml
 
 The Claude Code TUI opens with your prompt as its instructions. In the web UI it's another **repo-explainer** session on a different harness.
 
+**✅ Checkpoint:** `check-agent.sh` shows `harness=claude-native` (or your vendor's native pair), and the web UI now also lists a **repo-explainer** session on that harness, next to the ones from step 5.
+
+> **No native harness installed?** A native harness (`claude-native`, `codex-native`, …) needs that vendor's CLI installed and signed in, plus `tmux`. Without one, keep your headless harness and watch this step on the presenter's screen. The point is that only the `harness:` line changes. [Bring your own harness](../bring-your-own-harness.md) lists each vendor's pair.
+
 > **Note:** edit the file, not a flag. `omnigent run <agent.yaml> --harness claude-native` is rejected with `--harness claude-native launches the Claude TUI and ignores an AGENT spec`.
 
 That one-line diff is "harnesses configured as code": moving a team to another tool is a pull request, and the instructions, working directory, and (in Module 3) policies come along unchanged.
+
+---
+
+**⏸ The live workshop stops here.** Steps 7–10 are take-home, about 13 minutes more.
+
+---
 
 ## 7. Move the prompt into a file
 

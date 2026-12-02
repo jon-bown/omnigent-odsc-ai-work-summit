@@ -9,6 +9,11 @@
 
 set -euo pipefail
 
+if ! git rev-parse --git-dir >/dev/null 2>&1; then
+  echo "error: run this from inside a git repository" >&2
+  exit 1
+fi
+
 BASE="${1:-main}"
 
 # Paths are printed relative to the directory that holds the main checkout.

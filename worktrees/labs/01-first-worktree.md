@@ -1,6 +1,6 @@
 # Module 1, Lab 1: Your first worktree
 
-**Goal:** create two worktrees, move between them, and remove them, using only plain git commands.
+**Goal:** create two worktrees, commit in one, see that the files are separate but the history is shared, then merge one and throw the other away. Plain git commands only.
 **Time:** about 5 minutes
 
 ## Setup
@@ -100,6 +100,17 @@ grep -c ValueError ~/odsc-worktrees-sandbox/shop-api/shop/cart.py  # 0: neither 
 git -C ~/odsc-worktrees-sandbox/shop-api log --oneline --all  # ...but the commit IS visible from main
 ```
 
+### ✅ Checkpoint: what you should see
+
+```
+0
+0
+0b430a4 Issue 1: reject non-positive quantities and negative prices
+37c7856 Initial shop-api skeleton with three open issues
+```
+
+Two zeros, then two commits (your hashes will differ). A number other than 0 from the first `grep` means you edited the Issue 3 worktree by mistake: `cd` back to `agent-issue-1-negative-qty` and check `git branch --show-current`.
+
 ✅ **Key insight:** the *files* are isolated, but the *history* is shared. No push or fetch between worktrees.
 
 ## Step 5: Remove one, merge the other
@@ -118,6 +129,12 @@ git worktree list                    # back to one line: main
 ```
 
 `git worktree remove` only removes the folder, so each `remove` is followed by `git branch -d`.
+
+**Stuck?** If a worktree folder was deleted by hand, `git worktree prune` clears git's record of it. To start the lab over, rebuild the sandbox and `cd` back into it (the rebuild deletes the folder you're in), then go back to Step 1:
+
+```bash
+cd ~ && setup-sandbox.sh --force && cd ~/odsc-worktrees-sandbox/shop-api
+```
 
 ## Check yourself
 

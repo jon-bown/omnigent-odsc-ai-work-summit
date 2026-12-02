@@ -11,6 +11,8 @@ By the end of this module you'll be able to:
 
 Time: about 30–40 minutes for the labs.
 
+> **In the workshop:** you run only [Lab 1: Your first worktree](labs/01-first-worktree.md) (slide Lab 1, ~5 min). The other labs are take-home.
+
 ---
 
 ## 1. The problem: one directory, many agents

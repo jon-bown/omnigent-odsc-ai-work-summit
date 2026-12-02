@@ -4,6 +4,8 @@
 
 Module 1 gave each agent its own worktree. Each agent still has its own sessions, permissions, and spend tracking. This module puts all of them under **Omnigent**. Time: about 60 minutes for the labs (listed in [§7](#7-labs)).
 
+> **In the workshop:** you run only [Lab 3: Your first agent file](labs/03-first-agent.md), steps 1–6 (slide Lab 2, ~7 min). Lab 1 is pre-work; the rest is take-home.
+
 > Tested against **Omnigent 0.24.0** on macOS. Omnigent is in alpha and moves fast. If a command's output looks different from what's shown here, `omnigent <command> --help` is the source of truth.
 
 ---
