@@ -7,9 +7,9 @@
 #   - name: polly -> polly-capped
 #
 # What it does NOT add, on purpose: a spend warning or a push gate. Those are
-# "ask" policies, and in testing (Omnigent 0.23.0) polly's native Claude Code
-# workers STOPPED when one asked, instead of waiting for an answer (see
-# guardrails/README.md §6). The guarded single agent in Lab 3 shows both.
+# "ask" policies, and in testing an ask never let polly's native Claude Code
+# workers carry on (0.23.0: they stopped; 0.24.0: cancelled even after approval;
+# see guardrails/README.md §6). The guarded single agent in Lab 3 shows both.
 #
 # Usage:
 #   make-polly-capped.sh [DEST] [N]       default DEST: ~/odsc-agents/polly-capped, N: 2

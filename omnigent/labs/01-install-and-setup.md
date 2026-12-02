@@ -37,9 +37,11 @@ Or with Homebrew: `brew install omnigent-ai/tap/omnigent`.
 Check it:
 
 ```bash
-omnigent --version        # e.g. omnigent 0.23.0
+omnigent --version        # e.g. omnigent 0.24.0
 omni --version            # same CLI, shorter name
 ```
+
+> **Already have an older Omnigent?** The workshop targets 0.24.0. Run `omnigent upgrade` (it waits for running sessions to finish). The 0.24.0 release notes say an existing uv install may need `uv tool upgrade --reinstall --link-mode copy omnigent`.
 
 > **`omnigent` and `omni` are the same CLI.** The install puts both names on your `PATH`, and every command in this workshop works with either: `omni setup`, `omni run`, `omni usage`, and so on. The docs spell out `omnigent`. Type whichever you like, but keep it lowercase.
 

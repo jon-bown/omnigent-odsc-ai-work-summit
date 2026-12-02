@@ -35,7 +35,7 @@ If a check section is missing, the PR didn't touch those files.
 
 ## Project conventions: review against these
 
-**Accuracy about Omnigent (the most important).** The docs target Omnigent **0.23.0** and promise that their claims were tested.
+**Accuracy about Omnigent (the most important).** The docs target Omnigent **0.24.0** and promise that their claims were tested.
 - A new claim about Omnigent behavior (a flag, a config key, a default, an output line, a cost) must be backed by the PR body's testing section, or clearly marked as untested. Flag unbacked claims.
 - Known facts already established in this repo that new content must not contradict:
   - `omnigent` and `omni` are the same CLI. Bare `omni` or `omnigent` starts the server only in an interactive terminal, so scripts must use `omnigent start`.
@@ -43,10 +43,10 @@ If a check section is missing, the PR didn't touch those files.
   - Folder sub-agents need their own `os_env`; `os_env: inherit` only works for inline sub-agents.
   - `executor.timeout`, `max_iterations`, `permission_mode`, and `yolo` are ignored in single files. Run limits belong in policies.
   - `--harness <native>` can't be combined with an agent file.
-  - The workshop agents use `sandbox: none`: sandboxed agents can't commit from a worktree, and sandboxed `claude-sdk` fails on macOS.
+  - The workshop agents use `sandbox: none`: sandboxed agents can't commit from a worktree (its git data is outside the workspace, and the sandbox hides `.git` by default). Since 0.24.0, sandboxed `claude-sdk` does start on macOS.
   - Polly's bundled `blast_radius` has `gate_pushes: false`.
-  - Policy approvals (`ask`) don't work in headless `-p` runs: the waiting action ends up denied. Guarded agents must run interactively.
-  - On polly's native Claude Code workers, an `ask` policy stops the worker (`PreToolUse:Bash hook error`) instead of waiting. Don't document an ask policy on native workers as working.
+  - Policy approvals (`ask`) don't work in headless `-p` runs: the ask is answered at once, the turn fails, and the action doesn't run. Guarded agents must run interactively.
+  - On polly's native Claude Code workers, an `ask` policy doesn't let the worker carry on (0.23.0: `PreToolUse:Bash hook error`; 0.24.0: cancelled even after approval). Don't document an ask policy on native workers as working.
   - `spawn_bounds` caps dispatches per orchestrator turn. Nothing caps separate sessions, and a sub-agent's `max_sessions` is only a hint to the lead, not enforced.
   - `cost_budget` is checked when a message arrives and between tool calls in a long turn; a short one-turn run can finish past a threshold unchecked.
   - On the `claude-sdk` harness, `Bash` is disabled; the shell tool is `sys_os_shell`.

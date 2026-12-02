@@ -54,7 +54,7 @@ from omnigent.util.reasoning_effort import efforts_for_harness
 
 ORDER = ("none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra")
 
-# Verified against Omnigent 0.23.0 by loading and running agents (see
+# Verified against Omnigent 0.24.0 by loading and running agents (see
 # omnigent/agent-parameters.md). Keys outside these sets load without error
 # and are then ignored.
 SINGLE_TOP = {"name", "description", "prompt", "instructions", "executor", "tools",

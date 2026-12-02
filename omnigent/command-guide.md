@@ -2,7 +2,7 @@
 
 *ODSC AI for Work Summit: Module 2 reference. [Back to Module 2](README.md).*
 
-Every command in the **Omnigent 0.23.0** CLI, grouped by what you're trying to do, with the flags worth knowing. The [cheatsheet](cheatsheet.md) is the one-page version for the labs. This guide is the full map.
+Every command in the **Omnigent 0.24.0** CLI, grouped by what you're trying to do, with the flags worth knowing. The [cheatsheet](cheatsheet.md) is the one-page version for the labs. This guide is the full map.
 
 - **`omnigent` and `omni` are the same CLI.** Use either for every command below. Keep it lowercase.
 - ✅ means we ran the command while building these materials. Everything else comes from the CLI's own `--help`. When in doubt, `omnigent <command> --help` is the source of truth.
@@ -124,6 +124,7 @@ The output ends with the agent's final reply, and the `Omnigent session: http://
 | `omnigent attach <id>` | Join a session that's **already running**, for example one a teammate shared. It never starts anything. | |
 | `omnigent session export --id <id> [-o file.jsonl]` | Write a portable JSONL transcript: messages, tool calls, and metadata, including the agent, harness, model, and reasoning effort. | ✅ |
 | `omnigent session import -i file.jsonl [--title "…"]` | Load an exported transcript as a session | |
+| `omnigent session create --agent claude -m "…"` | New in 0.24.0. Start a session with no terminal: it queues the first message, prints the session id, and exits. Follow it in the web UI or with `omnigent claude --resume`. Use `--agent-id` to run a registered agent, and `--message-file -` to read the message from stdin. `--permission-mode` refuses modes that skip approval. | |
 | `omnigent import --harness claude --last 5` | Import your existing local chats from a coding agent (`claude`, `codex`, `kimi`, `kiro`, `opencode`, `pi`, `qwen`, or `all` with `--last`). Use `--session <native-id>` for one specific chat and `--force` to re-import. | |
 
 ---
@@ -251,4 +252,4 @@ These work in `omnigent run` sessions on SDK harnesses. Native TUIs (`omni claud
 
 ---
 
-**See also:** the [cheatsheet](cheatsheet.md) for the lab commands on one page · [agent parameters](agent-parameters.md) for everything in an agent file · the [upstream docs](https://github.com/omnigent-ai/omnigent) for what's changed since 0.23.0.
+**See also:** the [cheatsheet](cheatsheet.md) for the lab commands on one page · [agent parameters](agent-parameters.md) for everything in an agent file · the [upstream docs](https://github.com/omnigent-ai/omnigent) for what's changed since 0.24.0.

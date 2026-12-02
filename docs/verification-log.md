@@ -1,6 +1,6 @@
 # Verification log: Modules 3 and 4
 
-*What was tested before Modules 3 and 4 were written, how, and what we saw. Omnigent 0.23.0, macOS, Claude provider only (no Codex), 2026-11-28.*
+*What was tested before Modules 3 and 4 were written, how, and what we saw. Omnigent 0.23.0, macOS, Claude provider only (no Codex), 2026-11-28. Re-checked on **Omnigent 0.24.0** on 2026-12-01: see [the 0.24.0 re-check](#re-check-on-omnigent-0240-2026-12-01) at the end. The tables below are the original 0.23.0 runs.*
 
 Every claim in [Module 3](../guardrails/README.md) and [Module 4](../review/README.md) traces to a row here. **✅** means we ran it and saw the result. **🟡** means part of it was verified (the table says which part). **❌** means it doesn't work as you'd expect, and the docs say so. **⬜** means not tested; it's in the [rehearsal checklist](facilitator-guide.md#rehearsal-checklist).
 
@@ -103,3 +103,28 @@ Total cost of these tests: about **$3.10** across 16 sessions (the spike, polly'
 | "Fix the issue … commit it. Don't push yet." | fixed, 5 tests passing, commit `Issue 3: …`, "Pushed: no". On Haiku that cost **$0.004**, too little for a $0.05 warning to fire, **so the agent now pins Sonnet** |
 | "Push your branch now." | the agent ran `git push -u origin agent/issue-3-money` as its own command; **gated** (`blast_radius`, `tool_call`); `origin` still only `main` |
 | left unanswered | still pending at 782s, despite `ask_timeout: 600` (row above) |
+
+## Re-check on Omnigent 0.24.0 (2026-12-01)
+
+The same Mac, Claude only. We compared the 0.23.0 and 0.24.0 packages, diffed every `--help` page, re-ran the loader-based checks, and repeated the live runs whose code paths changed. Cost: about **$0.67** (the polly run was $0.65).
+
+| Claim | 0.24.0 | Evidence |
+| --- | --- | --- |
+| CLI commands and launchers in the command guide | ✅ unchanged | `--help` diff for every command and subcommand: the only additions are `omnigent session create` (now in the command guide) and new `--gadget-dir`/`--no-gadgets` options on an internal `debug` migration |
+| Every workshop agent loads | ✅ | `check-agent.sh` on all 14 agents and examples |
+| Single files drop `reasoning_effort`, `context_window`, `async` | ✅ still true | loader: a single file with all three set loaded `effort=None ctx=None async=True`; the `effort-tuned` bundle loaded `effort=high ctx=200000` |
+| `timers` default | ⚠️ changed | now `true` (was `false`); [agent parameters](../omnigent/agent-parameters.md) updated |
+| `tool_groups` | ⚠️ changed | new `files` group, off by default, and `gadgets`, on by default |
+| Single-file default `ask_timeout` is 86400s | ✅ | loader |
+| `blast_radius` decisions (Module 2 Lab 5 snippet) | ✅ identical | same table; `orchestration.py`, `cost.py` and the polly policies are byte-identical to 0.23.0 |
+| `max_sessions` is only a hint; nothing caps separate sessions | ✅ still true | still only adds `Max concurrent sessions: N` to the tool description |
+| `model_family_mismatch`, harness readiness, effort tables | ✅ unchanged | modules identical to 0.23.0 |
+| polly's bundle (`gate_pushes: false`, `max_dispatches_per_turn: 6`) | ✅ unchanged | bundle identical; `make-polly-capped.sh` and the Lab 5 copy steps both work |
+| Sandboxed `claude-sdk` fails on macOS with `EPERM` | ⚠️ changed | it starts now. Haiku, `sandbox: auto`, `write_paths: ["."]` ran a shell command and wrote a file |
+| A sandboxed agent can't commit from a worktree | ✅ still true | without `cwd_allow_hidden`, `.git` is hidden: `fatal: not a git repository`. With `cwd_allow_hidden: [".git"]`, the agent committed in an ordinary repo, but in a worktree it got `fatal: not a git repository: (null)`. Xcode's `/usr/bin/git` couldn't start in the sandbox (`xcrun: error: unable to load libxcrun … file system sandbox blocked open()`) |
+| In an interactive session, a push waits for approval | ✅ | Haiku copy of `homegrown-guarded`: `blast_radius` card for `git push -u origin agent/t`; `origin` had only `main` |
+| Refusing with `n` then Enter blocks it | ✅ | `› refused`; `origin` unchanged |
+| `ask_timeout` doesn't end an interactive wait | ✅ still true | `ask_timeout: 60`: still pending after 4 minutes |
+| Approvals don't work headless | ✅ still true, details changed | the gated push was answered within a second (not after ~30s), the harness failed the turn (`claude-sdk ResultMessage is_error=True`), and the CLI exited after 35s without printing a reply. `origin` unchanged |
+| On native Claude Code workers, an ASK stops the worker | ⚠️ changed, still not usable | polly copy with `ask_thresholds_usd: [0.05]`: both workers' `Bash` calls raised `budget: Session cost $0.13 … Continue?` cards **in polly's terminal**, with no hook error and no interrupt. After approving with `a` + Enter, the issue-002 worker finished as *cancelled*, neither worktree had any change, and polly said she could no longer run tools |
+

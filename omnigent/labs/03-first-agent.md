@@ -172,7 +172,7 @@ check-agent.sh ~/odsc-agents/explainer.yaml
     ⚠ executor.reasoning_effort is ignored in a single-file agent; use the bundle format (see agent-parameters.md)
 ```
 
-Omnigent itself would have said nothing. The run works, but effort stays at the default. **In 0.23.0, single-file agents ignore `reasoning_effort`**, along with `context_window`, `params`, and `async`. Remove that line, and use the bundle format, which honors them all:
+Omnigent itself would have said nothing. The run works, but effort stays at the default. **In 0.24.0, single-file agents ignore `reasoning_effort`**, along with `context_window`, `params`, and `async`. Remove that line, and use the bundle format, which honors them all:
 
 ```bash
 mkdir -p ~/odsc-agents/explainer-tuned

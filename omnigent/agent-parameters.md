@@ -1,6 +1,6 @@
 # Agent parameters: model, reasoning effort, and the rest
 
-*Part of [Module 2](README.md). Every example on this page was loaded with Omnigent 0.23.0's own loader, and the runnable ones were run live. Examples are in [`agents/examples/`](agents/examples/).*
+*Part of [Module 2](README.md). Every example on this page was loaded with Omnigent 0.24.0's own loader. The runnable ones were run live on 0.23.0. Examples are in [`agents/examples/`](agents/examples/).*
 
 An agent file answers four questions: **what are your instructions, which harness and model run you, where do you run, and what are you allowed to do.** This page covers the settings for the first three. "What you're allowed to do" means policies, which are Module 3.
 
@@ -8,7 +8,7 @@ An agent file answers four questions: **what are your instructions, which harnes
 
 ## Pick a format first: the one surprise
 
-Omnigent reads two agent formats, and **they don't honor the same settings.** The upstream spec documents `reasoning_effort` in single-file agents, but in 0.23.0 a single-file agent drops it without a word. We confirmed this by running the same agent both ways and reading back each session's recorded settings.
+Omnigent reads two agent formats, and **they don't honor the same settings.** The upstream spec documents `reasoning_effort` in single-file agents, but in 0.24.0 a single-file agent drops it without a word. We confirmed this on 0.23.0 by running the same agent both ways and reading back each session's recorded settings, and on 0.24.0 with Omnigent's loader.
 
 | Setting | Single file (`agent.yaml`) | Bundle (`agent/config.yaml`) |
 | --- | :---: | :---: |
@@ -227,8 +227,8 @@ We ran this bundle and had the lead call the reviewer. The lead ran on `claude-s
 
 | Setting | Format | What it does |
 | --- | --- | --- |
-| `timers: true\|false` | both | Expose timer tools (wait, check back later). Default `false`. |
-| `tool_groups:` | both | Turn off framework tool groups the agent doesn't need: `browser`, `scheduled_tasks`, `comments`, `policies`, `agent_discovery`, `journal`, `projects`, `user_inbox`, `memory`. All default `true`. Fewer tools means a shorter prompt and fewer ways to wander. |
+| `timers: true\|false` | both | Expose timer tools (wait, check back later). Default `true` since 0.24.0 (it was `false`). Set `timers: false` to drop them. |
+| `tool_groups:` | both | Turn off framework tool groups the agent doesn't need: `browser`, `scheduled_tasks`, `comments`, `policies`, `agent_discovery`, `journal`, `projects`, `user_inbox`, `memory`, `gadgets`. These default to `true`. One group is the other way round: `files` (`sys_files_upload`, `sys_files_list`, `sys_files_download`) is off until you set `files: true`. Fewer tools means a shorter prompt and fewer ways to wander. |
 | `terminals:` | both | Named interactive terminals the agent can launch, e.g. `zsh: {command: zsh, args: [-l], os_env: inherit}`. |
 | `params:` | bundle | Typed inputs (`type`, `description`, `default`) that tools and skills can read. |
 | `async: false` | bundle | Hide the async-work tools. Default `true`. |

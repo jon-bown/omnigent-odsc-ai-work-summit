@@ -11,7 +11,7 @@
 **Workshop materials for [ODSC AI for Work Summit](https://odsc.com/) — New York, December 2026**
 
 [![ODSC AI for Work Summit](https://img.shields.io/badge/ODSC-AI_for_Work_Summit_2026-0B5FFF)](https://odsc.com/)
-[![Omnigent 0.23+](https://img.shields.io/badge/Omnigent-0.23%2B-E60C7F)](https://github.com/omnigent-ai/omnigent)
+[![Omnigent 0.24+](https://img.shields.io/badge/Omnigent-0.24%2B-E60C7F)](https://github.com/omnigent-ai/omnigent)
 [![Git 2.38+](https://img.shields.io/badge/Git-2.38%2B-F05032?logo=git&logoColor=white)](https://git-scm.com/docs/git-worktree)
 [![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Platform: macOS · Linux · WSL](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20WSL-lightgrey)](#before-the-workshop)
@@ -111,7 +111,7 @@ You'll need:
 - **Git 2.38+** (`git --version`). Older versions support worktrees but lack some of the conveniences used here.
 - **Python 3** with `pytest` (the practice repo is a tiny Python project)
 - **bash** or **zsh** (macOS, Linux, or WSL on Windows)
-- **[Omnigent](https://github.com/omnigent-ai/omnigent)** 0.23+ and **`tmux`**: see [Module 2, Lab 1](omnigent/labs/01-install-and-setup.md)
+- **[Omnigent](https://github.com/omnigent-ai/omnigent)** 0.24+ and **`tmux`**: see [Module 2, Lab 1](omnigent/labs/01-install-and-setup.md)
 - **A coding agent you already use**, installed and signed in: Claude Code, Codex, OpenCode, Pi, or any other harness Omnigent supports (or just a model provider for a headless harness). The demos use Claude Code, plus Codex where it's installed. That's the presenter's choice, not a requirement: see [Bring your own harness](omnigent/bring-your-own-harness.md).
 - *Optional:* a GitHub account and the [`gh` CLI](https://cli.github.com/), only for the take-home PR review (`repo-agents/scripts/review-pr.sh`). No live lab needs them.
 
