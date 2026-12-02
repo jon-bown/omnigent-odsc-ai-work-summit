@@ -2,7 +2,7 @@
 
 *ODSC AI for Work Summit: Module 1 reference. [Back to the tutorial](README.md).*
 
-The [tutorial](README.md) explains **why** worktrees matter for parallel agents, and the [cheatsheet](cheatsheet.md) lists the **commands**. This guide covers **how to do the everyday jobs**: recipes you can copy, setup that saves time, and what each error means.
+Recipes, setup, and what each error means. For the **why**, see the [tutorial](README.md); for every **command**, the [cheatsheet](cheatsheet.md).
 
 > Every recipe and error message here was run against **Git 2.54** on macOS. Anything that needs a newer Git than the workshop's 2.38 minimum says so.
 
@@ -38,11 +38,11 @@ Rule of thumb: if two things need to **exist on disk at once**, use a worktree.
     └── pr-42/                       ← detached, for review
 ```
 
-- **Sibling folder**, named after the repo, so worktrees never show up inside the repo and every tool finds them in one place.
+- **Sibling folder** named after the repo, so worktrees stay out of the repo and every tool finds them in one place.
 - **Folder = branch with `/` replaced by `-`.** That's what [`scripts/wt-new.sh`](scripts/wt-new.sh) does.
 - **Branch prefixes say who owns the branch**: `feat/`, `fix/`, `agent/`, `review/`. Filter with `git branch --list 'agent/*'`.
 
-Polly, Omnigent's orchestrator, uses the other common layout: worktrees inside the repo at `.worktrees/<task>`, hidden by `.git/info/exclude` ([Module 2, Lab 5](../omnigent/labs/05-multi-agent.md)). Either works. What matters is picking one and sticking to it.
+Polly, Omnigent's orchestrator, uses worktrees inside the repo at `.worktrees/<task>`, hidden by `.git/info/exclude` ([Module 2, Lab 5](../omnigent/labs/05-multi-agent.md)). Either works; pick one and stick to it.
 
 ### Optional settings worth turning on
 
@@ -92,9 +92,7 @@ cd ../shop-api-worktrees/feat-discount-codes
 git push -u origin feat/discount-codes        # first push sets the upstream to the right branch
 ```
 
-**Why `--no-track`:** without it, a branch started from `origin/main` is set to *track `origin/main`*. Git reports `branch 'feat/discount-codes' set up to track 'origin/main'`, and `git status` compares you against `main`. `--no-track` leaves the upstream unset until your first `push -u`.
-
-Starting from `origin/main` rather than local `main` also means you don't need to update the main checkout first.
+**Why `--no-track`:** without it, the branch tracks `origin/main` (`branch 'feat/discount-codes' set up to track 'origin/main'`) and `git status` compares you against `main`. `--no-track` leaves the upstream unset until your first `push -u`. Starting from `origin/main` also means you needn't update the main checkout first.
 
 ### Work on a branch that exists only on the remote
 
@@ -115,11 +113,9 @@ cd ../shop-api-worktrees/pr-42
 cd - && git worktree remove ../shop-api-worktrees/pr-42
 ```
 
-`--detach` means no local branch is created, so there's nothing to clean up but the folder. It's also a safe place to point a review agent: it can read and run the PR's code without any chance of touching your branches.
+`--detach` creates no local branch, so there's nothing to clean up but the folder. It's also a safe place for a review agent: it can run the PR's code without touching your branches.
 
 ### Ship an urgent fix while you're mid-feature
-
-No stashing, no switching away from your half-done work:
 
 ```bash
 git fetch
@@ -129,7 +125,7 @@ cd ../shop-api-worktrees/fix-checkout-crash
 cd - && git worktree remove ../shop-api-worktrees/fix-checkout-crash
 ```
 
-Your feature worktree, with its uncommitted changes and running dev server, is untouched the whole time.
+No stashing or switching: your feature worktree, uncommitted changes and dev server included, is untouched.
 
 ### Compare two versions side by side
 
@@ -141,7 +137,7 @@ git worktree unlock ../shop-api-worktrees/v1
 git worktree remove ../shop-api-worktrees/v1
 ```
 
-`lock` stops `prune` and `remove` from deleting it while something depends on it, and the reason shows up in `git worktree list -v`.
+`lock` stops `prune` and `remove` from deleting it; the reason shows in `git worktree list -v`.
 
 ### Try something you'll probably throw away
 
@@ -159,7 +155,7 @@ If the experiment works out, run `git switch -c spike/idea` inside it before rem
 git worktree add --orphan -b gh-pages ../shop-api-worktrees/gh-pages     # Git 2.42+
 ```
 
-You get an empty worktree on a branch with no history (`## No commits yet on gh-pages`), next to your normal work. It's handy for a static site you build from `main`.
+You get an empty worktree on a branch with no history (`## No commits yet on gh-pages`). Handy for a static site built from `main`.
 
 ### Keep a long-running branch up to date with `main`
 
@@ -170,7 +166,7 @@ cd ../shop-api-worktrees/feat-discount-codes
 git fetch && git rebase origin/main
 ```
 
-From anywhere else, Git refuses, because the branch belongs to another worktree:
+From anywhere else, Git refuses:
 
 ```
 $ git rebase main feat/discount-codes
@@ -185,7 +181,7 @@ git -C ../shop-api-worktrees/feat-discount-codes log --oneline -3
 (cd ../shop-api-worktrees/feat-discount-codes && python3 -m pytest -q)
 ```
 
-And because every worktree shares one repository, you can compare branches from anywhere with no fetch needed: `git diff main...feat/discount-codes`.
+Compare branches from anywhere, no fetch needed: `git diff main...feat/discount-codes`.
 
 ### See what's going on everywhere
 
@@ -209,7 +205,7 @@ $ git branch -v
 3. Review from the main checkout: `wt-status.sh`, then run each worktree's tests yourself.
 4. Merge, then `wt-clean.sh --yes`.
 
-That's the workshop. The full walk-through is in [Lab 3](labs/03-parallel-agents.md), and Module 2 runs the same flow through Omnigent.
+Full walk-through: [Lab 3](labs/03-parallel-agents.md). Module 2 runs the same flow through Omnigent.
 
 ### Finish up: merge and clean up
 
@@ -219,7 +215,7 @@ git branch -d feat/discount-codes                               # refuses if the
 git worktree prune                                              # forget folders someone deleted by hand
 ```
 
-Or in bulk: `worktrees/scripts/wt-clean.sh` shows what it would remove, and `--yes` removes it. It only touches merged, clean, unlocked worktrees.
+In bulk: `worktrees/scripts/wt-clean.sh` previews, `--yes` removes. It only touches merged, clean, unlocked worktrees.
 
 ---
 
@@ -229,7 +225,7 @@ A new worktree has your tracked files and nothing else. Plan for the rest.
 
 ### Copy `.env` and friends automatically
 
-A `post-checkout` hook runs on `git worktree add`, with the previous HEAD set to all zeros, so it can tell a brand-new worktree from an ordinary `git switch`. Hooks are shared by every worktree, so you install it once. This works from the main checkout or any worktree, and refuses to overwrite a hook you already have:
+A `post-checkout` hook runs on `git worktree add` with the previous HEAD set to all zeros, so it can tell a new worktree from a `git switch` (where it doesn't fire). Hooks are shared, so one install covers every worktree. Run this from any worktree; it won't overwrite an existing hook:
 
 ```bash
 hook="$(git rev-parse --path-format=absolute --git-path hooks)/post-checkout"
@@ -257,8 +253,6 @@ Preparing worktree (new branch 'feat/hook')
 post-checkout: copied .env
 ```
 
-Hooks live in the shared `.git/hooks`, so one hook covers every worktree. It doesn't fire on a normal `git switch`.
-
 ### Dependencies, ports, and other untracked state
 
 | Thing | Per worktree? | Do this |
@@ -278,7 +272,7 @@ git config --worktree user.name  "claude-code agent"
 git config --worktree user.email "agent@example.com"
 ```
 
-Commits from that worktree are now attributed to the agent, while your other worktrees keep your identity. Plain `git config` (without `--worktree`) still changes it for every worktree.
+Commits from that worktree are now attributed to the agent; other worktrees keep your identity. Plain `git config` still changes every worktree.
 
 ---
 
@@ -291,7 +285,7 @@ Commits from that worktree are now attributed to the agent, while your other wor
 | the **whole** folder (repo and worktrees together) | every link, with absolute paths | `git worktree repair <worktree-path>…` from the main repo, listing each worktree |
 | the whole folder, with **relative paths** | nothing | Nothing to fix. That's the reason to set `worktree.useRelativePaths true` (Git 2.48+) |
 
-When `repair` fixes links it prints lines like `repair: .git file broken: …` or `repair: gitdir incorrect: …`. Those describe what it repaired, not new errors. Check afterwards with `git -C <worktree> status`.
+`repair` prints lines like `repair: .git file broken: …` or `repair: gitdir incorrect: …`. Those describe what it fixed, not new errors. Check with `git -C <worktree> status`.
 
 ---
 

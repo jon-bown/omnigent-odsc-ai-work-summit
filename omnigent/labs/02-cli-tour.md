@@ -3,7 +3,7 @@
 **Goal:** Use a coding agent *through* Omnigent inside a worktree, then find, resume, export, and cost that session from the CLI. The demo uses Claude Code; use whichever agent you have.
 **Time:** ~10 minutes.
 
-Start from a fresh sandbox. Module 1's labs merge and clean up their branches, so its sandbox won't have the worktree this lab needs. Run this **from the repo root**:
+Start from a fresh sandbox (Module 1's labs clean up the worktree this lab needs). **From the repo root**:
 
 ```bash
 export PATH="$PWD/worktrees/scripts:$PWD/omnigent/scripts:$PATH"
@@ -16,22 +16,18 @@ wt-new.sh agent/issue-1-negative-qty
 
 ## 1. Launch a harness through Omnigent
 
-Go into the worktree and start Claude Code through Omnigent:
-
 ```bash
 cd ~/odsc-worktrees-sandbox/shop-api-worktrees/agent-issue-1-negative-qty
 omnigent claude          # or your agent's launcher: omnigent codex, omnigent opencode, omnigent pi, …
 ```
 
-It's the normal Claude Code TUI (or your agent's own). Ask it something harmless:
+It's the normal TUI. Ask it something harmless:
 
 > What's in this directory, and which issue files exist? Don't change anything.
 
-Now switch to the web UI tab (http://127.0.0.1:6767). The same session is there, live, with the same messages.
+Switch to the web UI (http://127.0.0.1:6767): the same session is there, live.
 
-Exit Claude Code (`/exit` or Ctrl-D). Note the session ID it printed, or copy it from the web UI URL (`…/c/<session-id>`).
-
-`omnigent codex`, `omnigent opencode`, `omnigent pi`, and the rest work the same way. Run `omnigent --help` to see every launcher.
+Exit Claude Code (`/exit` or Ctrl-D). Note the session ID it printed, or copy it from the web UI URL (`…/c/<session-id>`). Every launcher: `omnigent --help`.
 
 ## 2. Resume it
 
@@ -39,9 +35,9 @@ Exit Claude Code (`/exit` or Ctrl-D). Note the session ID it printed, or copy it
 omnigent resume <session-id>
 ```
 
-`resume` checks which harness the session used and reopens it the right way. A `claude-native` session reopens in Claude Code with its history. With no ID, `omnigent claude --resume` opens a picker of your Claude Code sessions.
+`resume` reopens a stored session in the harness it used: a `claude-native` session reopens in Claude Code with its history. With no ID, `omnigent claude --resume` opens a picker of your Claude Code sessions.
 
-`resume` reopens a stored session. `omnigent attach <session-id>` joins one that's **already running**, for example one a teammate started and shared with you. `attach` never starts anything. If the session isn't live, it says so.
+`omnigent attach <session-id>` joins a session that's **already running**, such as one a teammate shared. It never starts anything; if the session isn't live, it says so.
 
 ## 3. See what it cost
 
@@ -65,7 +61,7 @@ Per session (last 10)
  …
 ```
 
-This is the first payoff. Claude Code, Codex, and your YAML agents all report into the **same** table. For scripts and dashboards, use `omnigent usage --json`.
+Claude Code, Codex, and your YAML agents all report into the **same** table. For scripts and dashboards: `omnigent usage --json`.
 
 ## 4. Export a transcript
 
@@ -73,11 +69,11 @@ This is the first payoff. Claude Code, Codex, and your YAML agents all report in
 omnigent session export --id <session-id> --output issue-1-session.jsonl
 ```
 
-That gives you a portable JSONL record of the whole session: messages, tool calls, and metadata, including which agent ran. You can attach it to a PR, archive it for an audit, or `omnigent session import` it somewhere else.
+A portable JSONL record of the session: messages, tool calls, and metadata, including which agent ran. Attach it to a PR, archive it for an audit, or `omnigent session import` it elsewhere.
 
 ## 5. Defaults: user vs. project
 
-`omnigent config` works like `git config`. User-level settings live in `~/.omnigent/config.yaml`; project-level settings live in `.omnigent/config.yaml` **in the current directory** and win over user-level ones.
+`omnigent config` works like `git config`: user level in `~/.omnigent/config.yaml`, project level in `.omnigent/config.yaml` **in the current directory**, which wins.
 
 ```bash
 omnigent config set default_agent=hello            # project level, in the cwd
@@ -86,7 +82,7 @@ git status --short                                 # ?? .omnigent/
 omnigent config unset default_agent
 ```
 
-> **Worktree gotcha:** run `config set` inside a worktree and the setting exists **only in that worktree**, as an untracked `.omnigent/` folder. An agent that runs `git add -A` will happily commit it. Either commit project config on `main` on purpose, so every worktree inherits it, or add `.omnigent/` to `.gitignore`. Use `omnigent config set --global …` for settings that should follow you everywhere.
+> **Worktree gotcha:** `config set` inside a worktree creates an untracked `.omnigent/` **only in that worktree**, and an agent running `git add -A` will commit it. Commit project config on `main` on purpose (so every worktree inherits it), or add `.omnigent/` to `.gitignore`. Use `omnigent config set --global …` for settings that follow you everywhere.
 
 ## 6. Stopping
 
@@ -95,12 +91,12 @@ omnigent stop          # stops the server and every host daemon on this machine
 omnigent start         # brings them back
 ```
 
-Sessions and history survive a stop. They're in the server's database, not in the processes.
+Sessions and history survive a stop: they're in the server's database, not the processes.
 
 ## What you just saw
 
-- One CLI fronts many harnesses. `omnigent claude` is still Claude Code, but now it's recorded, viewable in the web UI, resumable, and costed.
-- Sessions belong to the server, not to your terminal, so they can be resumed, attached to, exported, and shared.
-- Usage from every harness lands in one table.
+- `omnigent claude` is still Claude Code, but now recorded, visible in the web UI, resumable, and costed.
+- Sessions belong to the server, not your terminal, and usage from every harness lands in one table.
+
 
 **Next:** [Lab 3: Your first agent file](03-first-agent.md)

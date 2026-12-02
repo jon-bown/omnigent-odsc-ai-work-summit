@@ -4,7 +4,7 @@
 
 ## Two names, one CLI
 
-`omnigent` and `omni` are the same CLI. Every command below works with either: `omni run`, `omni usage`, … Keep it lowercase.
+`omnigent` and `omni` are the same CLI; every command below works with either. Keep it lowercase.
 
 ## Start it (any of these)
 
@@ -15,7 +15,7 @@
 | `omnigent start` (or `omni start`) | Same, and works in scripts and CI too |
 | `omni agent.yaml` | Shorthand for `omnigent run agent.yaml`: start if needed, then open that agent |
 
-Bare `omni`/`omnigent` with no terminal (a script or CI job) prints help instead of starting. Starting again while running is harmless.
+In a script or CI job, bare `omni`/`omnigent` prints help instead. Starting again while running is harmless.
 
 ## Lifecycle
 
@@ -63,7 +63,7 @@ Web UI: **http://127.0.0.1:6767** (each session: `/c/<session-id>`)
 | `omnigent run` (no agent) | Launches polly when a Claude credential is configured |
 | `omnigent/scripts/copy-bundled-agent.sh polly ~/odsc-agents/polly-gated` | Copy polly or debby to edit their guardrails, roster, or models |
 
-Polly's defaults: `blast_radius` with `gate_pushes: false` (force-push, `rm -rf /`, and hard-reset to a remote are denied; **plain `git push` and `gh pr merge` aren't gated**), `spawn_bounds` capping dispatches at 6 per turn. State lives in `.polly/registry.json`; `.worktrees/` and `.polly/` are hidden through `.git/info/exclude` (this clone only).
+Polly's defaults: `blast_radius` with `gate_pushes: false` (force-push, `rm -rf /`, and hard-reset to a remote are denied; **plain `git push` and `gh pr merge` aren't gated**), and `spawn_bounds` capping dispatches at 6 per turn. State: `.polly/registry.json`. `.worktrees/` and `.polly/` are hidden through `.git/info/exclude` (this clone only). Before gating her pushes, read the [current limits](../guardrails/README.md#6-current-limits-read-before-you-promise-anything).
 
 ## Sessions and spend
 
@@ -164,11 +164,12 @@ Validate without running (single files and bundles): `omnigent/scripts/check-age
 
 ## Gotchas
 
-- Unknown keys are silently ignored. `executor.timeout`, `max_iterations`, `permission_mode`, and `yolo` are ignored in single-file YAML.
-- **Single files silently ignore `reasoning_effort`**, `context_window`, `params`, and `async`. Use a bundle.
+- Unknown keys are silently ignored. So are `executor.timeout`, `max_iterations`, `permission_mode`, and `yolo` in single-file YAML.
+- **Single files silently ignore `reasoning_effort`**, `context_window`, `params`, and `async`. Use a bundle ([details](agent-parameters.md#pick-a-format-first-the-one-surprise)).
 - An effort value can load fine and still be wrong for the harness (`max` on `codex`). `check-agent.sh` flags it.
 - Folder sub-agents in a bundle need their own `os_env`; `os_env: inherit` only works for inline sub-agents in a single file.
 - `--harness claude-native` (or any native harness) can't be combined with an agent file. Set the harness in the YAML.
 - `cwd: .` means "where you ran the command." `cd` into the worktree first.
 - A project `config set` inside a worktree creates an untracked `.omnigent/` that only that worktree sees.
-- Sandboxed agents can't commit from a worktree: git's index and objects live in the main checkout's `.git/`.
+- Sandboxed agents can't commit from a worktree: git's index and objects live in the main checkout's `.git/` ([why `sandbox: none`](README.md#5-why-sandbox-none)).
+

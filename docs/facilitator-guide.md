@@ -1,10 +1,8 @@
 # Facilitator guide
 
-*Lab numbers here follow the slide outline (Lab 1–4), not the repo's per-module file numbers; see the [workshop plan](workshop-plan.md).*
+*The presenter's talk-track, fallbacks, and rehearsal checklist. Slides, timings, and budget are in the [workshop plan](workshop-plan.md), which also maps the outline's Lab 1–4 to repo files; what's proven is in the [verification log](verification-log.md).*
 
-*For whoever presents the ODSC AI for Work Summit workshop. Read with the [workshop plan](workshop-plan.md) (what's on each slide) and the [verification log](verification-log.md) (what's proven).*
-
-Everything below assumes **Omnigent 0.24.0**. If a newer release is out by the day, rehearse on it, because policy behavior is the part most likely to change.
+Assumes **Omnigent 0.24.0**. If a newer release is out, rehearse on it: policy behavior is the part most likely to change.
 
 ---
 
@@ -28,7 +26,7 @@ Everything below assumes **Omnigent 0.24.0**. If a newer release is out by the d
 
 ### The day before: rehearse on the presenting machine
 
-Run every live lab and every demo end to end, on the machine and network you'll present from. Work through the [rehearsal checklist](#rehearsal-checklist) at the bottom of this page: those are the things only a person can verify (they need an approval clicked, or a browser).
+Run every live lab and demo end to end on the machine and network you'll present from, then work through the [rehearsal checklist](#rehearsal-checklist): the things only a person can verify.
 
 ### 30 minutes before
 
@@ -43,7 +41,7 @@ omnigent config list                   # a ✓ default for Claude
 guardrails/scripts/make-polly-capped.sh            # ~/odsc-agents/polly-capped, for the Module 3 demo
 ```
 
-Screen setup: **terminal on the left, web UI on the right** (http://127.0.0.1:6767). Bump the terminal font. Close other Omnigent sessions in the web UI, so the session list on screen only shows the workshop.
+Screen setup: **terminal on the left, web UI on the right** (http://127.0.0.1:6767). Bump the terminal font. Close other Omnigent sessions in the web UI.
 
 ---
 
@@ -51,27 +49,27 @@ Screen setup: **terminal on the left, web UI on the right** (http://127.0.0.1:67
 
 **Say:** a checkout has one working directory, one index, one HEAD. Two agents in it share all three. A worktree is a second working directory on the same repository: separate files, shared history.
 
-**Lab 1, live (~5 min):** [`worktrees/labs/01-first-worktree.md`](../worktrees/labs/01-first-worktree.md). Walk it with the room. At the **checkpoint**, ask everyone to show their `git worktree list` output: three lines, one per worktree, all on the same commit.
+**Lab 1, live (~5 min):** [`worktrees/labs/01-first-worktree.md`](../worktrees/labs/01-first-worktree.md). At the **checkpoint**, ask everyone to show `git worktree list`: three lines, all on the same commit.
 
-**If someone's behind:** `setup-sandbox.sh --force` resets them in a second.
+**If someone's behind:** `setup-sandbox.sh --force` resets them.
 
 ## Module 2: Omnigent (13 min)
 
 **Say:** a meta-harness doesn't replace Claude Code or Codex. It launches them and keeps sessions, policy, and cost in one place. An agent is a YAML file.
 
-**Also say, early:** "I'm demoing on Claude Code and the Claude Agent SDK, because that's what I use. Use whatever your team uses. The harness is one line in each agent file, and everything else here works around it." Point at [`omnigent/bring-your-own-harness.md`](../omnigent/bring-your-own-harness.md). Attendees on other harnesses should run `check-agent.sh` on their copies before Lab 2.
+**Also say, early:** "I'm demoing on Claude Code and the Claude Agent SDK, because that's what I use. Use whatever your team uses. The harness is one line in each agent file." Point at [`omnigent/bring-your-own-harness.md`](../omnigent/bring-your-own-harness.md). Attendees on other harnesses run `check-agent.sh` on their copies before Lab 2.
 
-**On the sandbox slide, say exactly this:** "Omnigent can sandbox an agent. With worktrees it's not usable yet: a worktree's git data lives in the main checkout, outside the sandbox, so a sandboxed agent can't commit. The workshop agents run unsandboxed, and Module 3's policies do the guarding."
+**On the sandbox slide, say exactly this** ([why](../omnigent/README.md#5-why-sandbox-none)): "Omnigent can sandbox an agent. With worktrees it's not usable yet: a worktree's git data lives in the main checkout, outside the sandbox, so a sandboxed agent can't commit. The workshop agents run unsandboxed, and Module 3's policies do the guarding."
 
-**Lab 2, live (~7 min; the repo's Module 2 `03-first-agent.md`):** [`omnigent/labs/03-first-agent.md`](../omnigent/labs/03-first-agent.md), **steps 1–6**. The moment to point at: step 6, where one line changes `claude-sdk` to `claude-native`, and both sessions appear in the web UI under the same agent name.
+**Lab 2, live (~7 min; the repo's Module 2 `03-first-agent.md`):** [`omnigent/labs/03-first-agent.md`](../omnigent/labs/03-first-agent.md), **steps 1–6**. Point at step 6: one line changes `claude-sdk` to `claude-native`, and both sessions appear in the web UI under the same agent name.
 
-**If Omnigent won't start for someone:** `omnigent stop && omnigent start`. If a session mentions HTTP 401 or stale hosts, the same fix applies. Pair them with a neighbor rather than debugging live.
+**If Omnigent won't start for someone** (or a session mentions HTTP 401 or stale hosts): `omnigent stop && omnigent start`. Otherwise pair them with a neighbor; don't debug live.
 
 ## Module 3: Guardrails (20 min)
 
 ### Concepts (~5 min)
 
-Three levels (session, agent, server); three decisions (allow, ask, deny); the three policies. Use your add-policy dialog screenshot for the **session** level, and say the lab uses the **agent** level because that's the one that goes through code review.
+Three levels (session, agent, server); three decisions (allow, ask, deny); the three policies. The add-policy dialog screenshot is the **session** level; the lab uses the **agent** level because it goes through code review.
 
 ### Module 3 demo: fan-out with a cap
 
@@ -94,13 +92,13 @@ Paste:
 
 **Say about it:** "That's how you limit how many agents run at once in Omnigent 0.24.0: put them under one orchestrator and cap its waves. There's no setting that caps separate sessions yet."
 
-**Cost and time:** about $1–2, a few minutes. Let it run while you introduce the lab; come back to it for step 3.
+**Cost and time:** about $1–2, a few minutes. Let it run while you introduce the lab; come back for step 3.
 
-**Why this demo has no spend warning or push gate:** in testing, an ask never let polly's Claude Code workers carry on: on 0.23.0 they stopped, and on 0.24.0 one ended as cancelled even after the ask was approved. Lab 3 shows both on a single agent, where they work.
+**Why no spend warning or push gate here:** in testing, an ask never let polly's Claude Code workers carry on: on 0.23.0 they stopped, and on 0.24.0 one ended as cancelled even after the ask was approved. Lab 3 shows both on a single agent, where they work ([limits](../guardrails/README.md#6-current-limits-read-before-you-promise-anything)).
 
 ### Lab 3, live (~8 min)
 
-[`guardrails/labs/01-guardrails-live.md`](../guardrails/labs/01-guardrails-live.md). Do it on screen alongside the room.
+[`guardrails/labs/01-guardrails-live.md`](../guardrails/labs/01-guardrails-live.md), on screen alongside the room.
 
 | Step | What the room sees | Your line |
 | --- | --- | --- |
@@ -112,7 +110,7 @@ Paste:
 
 **Answering approvals:** in the terminal, type `y` or `n` **and press Enter**. A key alone does nothing. Or click the card in the web UI.
 
-**Shared session demo (~1 min, if rehearsed):** open the Lab 3 session from a second browser window, to show a reviewer following along. If it isn't working on the day, show your `04-collaboration-shared-session.png` and move on.
+**Shared session demo (~1 min, if rehearsed):** open the Lab 3 session in a second browser window, as a reviewer following along. If it isn't working, show `04-collaboration-shared-session.png` and move on.
 
 ## Module 4: Review and next steps (10 min)
 
@@ -121,7 +119,7 @@ Paste:
 2. the conflict: only `tests/test_cart.py`, while `cart.py` merged by itself. "Worktrees prevent collisions while agents work, not conflicts at merge time."
 3. `wt-clean.sh --yes`: only merged, clean worktrees go
 
-**Optional GitHub demo:** on a real PR in a repo you control, `repo-agents/scripts/review-pr.sh <n> --post`, then show the inline comments on the PR. Run it beforehand and show the result; a live review takes 2½–5 minutes.
+**Optional GitHub demo:** on a real PR in a repo you control, `repo-agents/scripts/review-pr.sh <n> --post`, then show the inline comments on the PR. Run it beforehand: a live review takes 2½–5 minutes.
 
 **Close (~4 min):** the parallel-safety checklist, the adoption path, the questions for product and security leads ([`review/README.md` §4–6](../review/README.md#4-is-this-work-safe-to-run-in-parallel)).
 
@@ -152,16 +150,16 @@ rm -rf ~/odsc-agents/explainer* ~/odsc-agents/polly-capped && guardrails/scripts
 
 ## Rehearsal checklist
 
-These weren't verified while building the materials, either because they need a person to click an approval or because they need a browser. Run each once, on the presenting machine, and tick it off.
+Not verified while building the materials: each needs a person to click an approval, or a browser. Run each once on the presenting machine.
 
 **Module 3**
-- [ ] **Spend warning, approve and continue:** in Lab 3 step 4, approve the warning. Does the agent carry on and reach the push?
+- [ ] **Spend warning, approve and continue:** Lab 3 step 4: approve the warning. Does the agent carry on to the push?
 - [ ] **Web UI approval cards:** do the spend and push approvals appear as cards in the web UI, and does clicking approve or refuse work?
-- [ ] **Unanswered approval:** in testing, one was still waiting after 13 minutes despite `ask_timeout: 600` (0.23.0), and after 4 minutes despite `ask_timeout: 60` (0.24.0). Check it on your release; if it still waits, tell the room to answer every approval.
+- [ ] **Unanswered approval:** in testing, one was still waiting after 13 minutes despite `ask_timeout: 600` (0.23.0), and after 4 minutes despite `ask_timeout: 60` (0.24.0). Check your release; if it still waits, tell the room to answer every approval.
 - [ ] **Force-push, live:** Lab 3 step 5. Denied without asking?
 - [ ] **polly second wave:** in the fan-out demo, does polly start the third issue after the first two report back?
-- [ ] **polly with an ask policy on workers:** optional. Confirms the "native workers don't carry on" limit is still true on your release. If it's fixed, the demo can show the push gate on workers too.
-- [ ] **Add-policy dialog:** add a policy to a session in the web UI. Does it apply to that session's next action?
+- [ ] **polly with an ask policy on workers:** optional. Is the "native workers don't carry on" limit still true on your release? If fixed, the demo can show the push gate on workers too.
+- [ ] **Add-policy dialog:** add a policy to a session in the web UI. Does it apply to its next action?
 - [ ] **Shared session:** how do you share a session on the local server, and what does a second viewer see? Can they approve?
 
 **Module 4**

@@ -5,7 +5,7 @@
 
 ## 1. Start from three finished branches
 
-In the live workshop, **everyone seeds**: Module 3 runs one agent on one issue, and polly's demo branches are named `polly/*`, which `review-branch.sh --all` doesn't pick up. Seeding gives everyone the same three `agent/*` branches, one worktree each:
+In the live workshop, **everyone seeds**: Module 3 ran one agent on one issue, and polly's `polly/*` demo branches aren't picked up by `review-branch.sh --all`. Seeding gives everyone the same three `agent/*` branches, one worktree each:
 
 ```bash
 export PATH="$PWD/worktrees/scripts:$PWD/review/scripts:$PATH"   # from this repo's root
@@ -36,7 +36,7 @@ For each unmerged `agent/*` branch, the script:
 2. runs `python3 -m pytest -q` on the branch itself
 3. gives the issue, the test result, the diff, and the changed files to [`branch-reviewer`](../agents/branch-reviewer/), a separate agent with its own instructions and no tools
 
-The seeded branches were written by a script. When you review a branch **an agent** wrote, make it a real cross-review by picking a different model from the agent's. Module 3's agent uses `claude-sonnet-5-5`, and so does the reviewer by default:
+The seeded branches were written by a script. For a branch **an agent** wrote, pick a different model from the agent's. Module 3's agent uses `claude-sonnet-5-5`, as does the reviewer by default:
 
 ```bash
 review-branch.sh --model claude-opus-5-5 agent/issue-3-money
@@ -44,7 +44,7 @@ review-branch.sh --model claude-opus-5-5 agent/issue-3-money
 
 For a cross-**vendor** review (Claude's work reviewed by Codex, or the other way round), change the reviewer's harness in a copy of [`branch-reviewer/config.yaml`](../agents/branch-reviewer/config.yaml), as its comment describes. See [Bring your own harness](../../omnigent/bring-your-own-harness.md).
 
-> `review-branch.sh` **runs each branch's tests on your machine**, unsandboxed. Only review branches whose code you'd be willing to run yourself. On branches you didn't seed, read any `conftest.py` and test-file changes first (`git diff main...<branch> -- tests/ '*conftest.py'`): pytest runs them.
+> `review-branch.sh` **runs each branch's tests on your machine**, unsandboxed. Only review branches whose code you'd run yourself. On branches you didn't seed, read any `conftest.py` and test-file changes first (`git diff main...<branch> -- tests/ '*conftest.py'`): pytest runs them.
 
 Each review takes about 20–30 seconds and looks like this:
 
@@ -60,7 +60,7 @@ The branch adds `ValueError` checks to `Cart.add()` for `qty <= 0` and `unit_pri
 - ✅ "Tests cover both cases." — `test_add_rejects_non_positive_qty` covers 0 and -3 …
 ```
 
-Read each verdict, then read the diff yourself: `git diff main...agent/issue-1-negative-qty`. **The review is advice. The merge is your decision.**
+Read each verdict, then the diff: `git diff main...agent/issue-1-negative-qty`. **The review is advice. The merge is your decision.**
 
 ## 3. Merge, and resolve the conflict
 
@@ -84,7 +84,7 @@ CONFLICT (content): Merge conflict in tests/test_cart.py
 Automatic merge failed; fix conflicts and then commit the result.
 ```
 
-`shop/cart.py` merged by itself: the two agents changed different parts of it. `tests/test_cart.py` didn't, because both appended their tests at the end. Open it and you'll see:
+`shop/cart.py` merged by itself ([why](../README.md#3-the-conflict-two-agents-made)); `tests/test_cart.py` didn't. Open it:
 
 ```
 <<<<<<< HEAD
@@ -114,18 +114,18 @@ wt-clean.sh --yes      # removes the worktrees and their branches
 git worktree list      # just main
 ```
 
-`wt-clean.sh` only removes worktrees whose branches are merged, have no uncommitted changes, and aren't locked. An agent's unfinished work is never deleted.
+`wt-clean.sh` only removes worktrees whose branches are merged, clean, and unlocked, so unfinished work is never deleted.
 
 ## Optional: the same loop on GitHub
 
-With a real GitHub repo, each agent pushes its branch and opens a PR, and the review lands on the PR as inline comments. This needs the `gh` CLI, signed in. Run it **from the workshop repo's root** (not the sandbox, which has no GitHub remote), on a PR in a repo you control:
+On GitHub, each agent pushes its branch and opens a PR, and the review lands as inline comments. Needs the `gh` CLI, signed in. Run **from the workshop repo's root** (the sandbox has no GitHub remote), on a PR in a repo you control:
 
 ```bash
 repo-agents/scripts/review-pr.sh <pr-number>           # print the review
 repo-agents/scripts/review-pr.sh <pr-number> --post    # post it to the PR as inline comments (as you)
 ```
 
-That reviewer is tuned to this workshop repo's own conventions. See [repo agents](../../repo-agents/README.md) for how it works and how to adapt it.
+That reviewer is tuned to this repo's conventions; see [repo agents](../../repo-agents/README.md) to adapt it.
 
 ## Check yourself
 

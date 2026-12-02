@@ -1,7 +1,7 @@
 # Lab 1: Install and set up Omnigent
 
 **Goal:** Omnigent installed, connected to at least one model provider, and the web UI open.
-**Time:** ~10 minutes (do this before the workshop if you can; it involves downloads and sign-ins).
+**Time:** ~10 minutes. Do it before the workshop if you can: it involves downloads and sign-ins.
 
 ## 1. Prerequisites
 
@@ -16,17 +16,17 @@
 
 Install `tmux` with `brew install tmux` (macOS) or `sudo apt install tmux` (Debian/Ubuntu).
 
-You need **one** harness, not the demo's two. If you don't have Claude Code or Codex, or can't use them at work, use the agent you do have: [Bring your own harness](../bring-your-own-harness.md) shows what to change.
+You need **one** harness, not the demo's two. No Claude Code or Codex? Use the agent you have: [Bring your own harness](../bring-your-own-harness.md) shows what to change.
 
 ## 2. Install Omnigent
 
-The upstream one-liner installs Omnigent and offers to install missing tools:
+The upstream one-liner also offers to install missing tools:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/omnigent-ai/omnigent/main/scripts/install_oss.sh | sh
 ```
 
-If you'd rather not pipe a script to `sh`, install with uv directly:
+Or, without piping a script to `sh`, use uv:
 
 ```bash
 uv tool install --python 3.12 omnigent
@@ -43,7 +43,7 @@ omni --version            # same CLI, shorter name
 
 > **Already have an older Omnigent?** The workshop targets 0.24.0. Run `omnigent upgrade` (it waits for running sessions to finish). The 0.24.0 release notes say an existing uv install may need `uv tool upgrade --reinstall --link-mode copy omnigent`.
 
-> **`omnigent` and `omni` are the same CLI.** The install puts both names on your `PATH`, and every command in this workshop works with either: `omni setup`, `omni run`, `omni usage`, and so on. The docs spell out `omnigent`. Type whichever you like, but keep it lowercase.
+> `omnigent` and `omni` are the same CLI; the docs spell out `omnigent`. Keep it lowercase. See [One CLI, two names](../README.md#one-cli-two-names).
 
 ## 3. Connect your model credentials
 
@@ -51,9 +51,9 @@ omni --version            # same CLI, shorter name
 omnigent setup
 ```
 
-This walks you through picking a provider for each harness family: a Claude or ChatGPT subscription you're already logged into, an API key, a local model, or a gateway. It picks up credentials already in your environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or a logged-in `claude`/`codex` CLI) and offers them as the default.
+Pick a provider for each harness family: a Claude or ChatGPT subscription you're logged into, an API key, a local model, or a gateway. Credentials already in your environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, or a logged-in `claude`/`codex` CLI) are offered as the default.
 
-Then confirm what Omnigent will use:
+Confirm what Omnigent will use:
 
 ```bash
 omnigent config list
@@ -69,11 +69,11 @@ Credentials (by harness)
     …
 ```
 
-At least one harness needs a `✓ default` provider. The workshop's agent files default to Claude because the demo does; if yours is different, see [Bring your own harness](../bring-your-own-harness.md).
+At least one harness needs a `✓ default` provider. The workshop's agent files default to Claude, as the demo does.
 
 ## 4. Start Omnigent and open the web UI
 
-Any one of these works:
+Any one of these:
 
 ```bash
 omni              # shortest
@@ -81,18 +81,16 @@ omnigent          # same thing
 omnigent start    # explicit; the form to use in scripts
 ```
 
-Each one starts the local server and host daemon in the background, then opens the web UI at **http://127.0.0.1:6767**. `omni start` works too.
+Each starts the local server and host daemon in the background, then opens the web UI at **http://127.0.0.1:6767**. `omni start` works too. In a script or CI job, bare `omni`/`omnigent` prints help instead, so scripts should say `omnigent start`. Running it again is harmless.
 
-Bare `omni` or `omnigent` means "start" only when you type it in a terminal. In a script or CI job it prints help instead, so scripts should always say `omnigent start`. Running it again when Omnigent is already up is harmless.
-
-Check on them any time:
+Check on them:
 
 ```bash
 omnigent server status    # Background server: running at http://127.0.0.1:6767 …
 omnigent host status      # mode=local … process=online host=online
 ```
 
-Keep the web UI open in a browser tab. Every session you start in the rest of the workshop shows up there.
+Keep the web UI open in a tab; every session in the rest of the workshop shows up there.
 
 ## 5. Smoke test
 
@@ -109,7 +107,8 @@ Omnigent session: http://127.0.0.1:6767/c/7612171aaee04036914735116a3aec2a
 hello from omnigent
 ```
 
-With `-p` and no interactive terminal (`< /dev/null`), `omnigent run` sends that one message, prints the reply, and exits. Open the session link and you'll find the same conversation in the web UI.
+With `-p` and no interactive terminal (`< /dev/null`), `omnigent run` sends one message, prints the reply, and exits. The session link shows the same conversation in the web UI.
+
 
 ## If something goes wrong
 

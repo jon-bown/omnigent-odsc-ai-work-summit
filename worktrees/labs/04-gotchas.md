@@ -41,7 +41,7 @@ fatal: 'agent/a' is already used by worktree at '…/shop-api-worktrees/agent-a'
 stash@{0}: On agent/a: A wip
 ```
 
-Agent B can see, and `pop`, Agent A's stash. If two agents both "stash, do something, pop," they can swap each other's work between branches.
+Agent B can see, and `pop`, Agent A's stash. Two agents doing "stash, something, pop" can swap work between branches.
 
 **Fix:** tell agents never to stash. Use a WIP commit instead (`git commit -m "WIP"`, then `git reset --soft HEAD~1` later). If you must stash, tag it uniquely and apply by SHA, not with `pop`.
 
@@ -59,7 +59,7 @@ git worktree remove $WT/agent-a
 fatal: '…/agent-a' contains modified or untracked files, use --force to delete it
 ```
 
-**Why it's good:** this is your last line of defense against deleting an agent's uncommitted work.
+**Why it's good:** last line of defense for an agent's uncommitted work.
 **Fix:** review with `git -C $WT/agent-a diff`, commit or discard, then remove. Use `--force` only after you've looked.
 
 Clean up: `git -C $WT/agent-a checkout -- .`
@@ -87,15 +87,15 @@ git worktree prune -v
 Removing worktrees/agent-b: gitdir file points to non-existent location
 ```
 
-**Fix:** always use `git worktree remove`. If someone (or some agent) already deleted the folder, run `prune`.
+**Fix:** always use `git worktree remove`. If the folder is already gone, run `prune`.
 
 ---
 
 ## 5. Port collisions (thought exercise)
 
-The sandbox has no server, but picture each worktree running `npm run dev` on port 3000. The second and third agents either crash or, worse, run tests against the *first* agent's server.
+The sandbox has no server, but picture each worktree running `npm run dev` on port 3000. The second and third agents crash or, worse, test against the *first* agent's server.
 
-**Fix:** give each worktree its own port. For example, add a line to each worktree's `.env` after `wt-new.sh`:
+**Fix:** give each worktree its own port, for example in its `.env` after `wt-new.sh`:
 
 ```bash
 echo "PORT=$((3000 + RANDOM % 1000))" >> $WT/agent-a/.env
@@ -105,7 +105,7 @@ echo "PORT=$((3000 + RANDOM % 1000))" >> $WT/agent-a/.env
 
 ## 6. Locking a long-running worktree
 
-If an agent's worktree lives on removable or network storage, or you just want to protect it from cleanup scripts:
+To protect a worktree on removable or network storage, or from cleanup scripts:
 
 ```bash
 git worktree lock $WT/agent-a --reason "agent run in progress"
