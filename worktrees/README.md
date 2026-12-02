@@ -34,7 +34,7 @@ What goes wrong in practice:
 - **Polluted commits.** `git add -A` from Agent A sweeps up Agent B's work-in-progress.
 - **Untrustworthy tests.** A test run sees a mix of both agents' changes, so a pass or fail tells you nothing about either.
 
-The common workaround, cloning the repo several times, works but wastes disk, duplicates fetches, and leaves you with clones that drift out of sync.
+Cloning the repo several times works, but wastes disk, duplicates fetches, and leaves clones that drift out of sync.
 
 ## 2. The fix: worktrees
 
@@ -55,7 +55,7 @@ A **worktree** is an extra working directory attached to the *same* repository. 
                           ← Agent A (Claude Code)      ← Agent B (Codex)
 ```
 
-A commit made in any worktree is visible from all the others right away, with no push or fetch, because they share one repository. That's what makes review and merging cheap.
+A commit in any worktree is visible from all the others right away, with no push or fetch. That makes review and merging cheap.
 
 ### What's shared vs. per-worktree
 
@@ -68,7 +68,7 @@ A commit made in any worktree is visible from all the others right away, with no
 | Hooks | In-progress merge/rebase state |
 | **The stash** ⚠️ | |
 
-Keep the last two rows in mind. They cause most of the surprises (see [§5 Gotchas](#5-gotchas-for-agent-workflows)).
+The last two rows cause most of the surprises (see [§5 Gotchas](#5-gotchas-for-agent-workflows)).
 
 ### The one rule git enforces
 
@@ -79,7 +79,7 @@ $ git switch agent/issue-2-discounts
 fatal: 'agent/issue-2-discounts' is already used by worktree at '…/shop-api-worktrees/agent-issue-2-discounts'
 ```
 
-For agents this rule helps you: two agents can't silently end up committing to the same branch.
+For agents this helps: two agents can't silently commit to the same branch.
 
 ---
 
@@ -102,7 +102,7 @@ git worktree remove ../shop-api-worktrees/agent-issue-1
 git worktree prune
 ```
 
-The full list is in the **[cheatsheet](cheatsheet.md)**. For step-by-step recipes (reviewing a PR, a hotfix mid-feature, moving and repairing worktrees, auto-copying `.env`) and what each error means, see the **[field guide](guide.md)**.
+Full list: **[cheatsheet](cheatsheet.md)**. Recipes (PR review, hotfix mid-feature, moving and repairing worktrees, auto-copying `.env`) and error meanings: **[field guide](guide.md)**.
 
 ## 4. A layout that scales
 
@@ -117,16 +117,16 @@ Put worktrees in a **sibling** directory named after the repo, one folder per br
     └── agent-issue-3-money/          ← branch agent/issue-3-money
 ```
 
-Why a sibling folder and not inside the repo?
+Why a sibling folder?
 
-- Worktrees nested inside the main checkout show up as untracked files unless you gitignore them, and they confuse file watchers, test discovery, and agents that index "the whole repo."
+- Worktrees nested inside the main checkout show up as untracked files unless gitignored, and confuse file watchers, test discovery, and agents that index "the whole repo."
 - A predictable path lets scripts and harnesses (Omnigent in Module 2) find every agent's workspace.
 
-Branch naming: use a prefix like `agent/` so agent branches are easy to filter (`git branch --list 'agent/*'`) and to target with policies (for example, "agents may only push to `agent/*`").
+Branch naming: a prefix like `agent/` makes agent branches easy to filter (`git branch --list 'agent/*'`) and to target with policies (for example, "agents may only push to `agent/*`").
 
 `scripts/wt-new.sh` sets up this layout for you.
 
-> **You'll meet the other layout in Module 2.** Omnigent's `polly` orchestrator nests worktrees *inside* the repo, at `.worktrees/<task>` on branch `polly/<task>`, and hides them by adding `.worktrees/` to `.git/info/exclude`. That works, but the exclude applies to one clone only, so shared checkouts need a `.gitignore` entry. Either layout is fine. What matters is that it's consistent and predictable.
+> **Module 2 uses the other layout.** Omnigent's `polly` orchestrator nests worktrees at `.worktrees/<task>` on branch `polly/<task>`, hidden via `.git/info/exclude`. That exclude applies to one clone only, so shared checkouts need a `.gitignore` entry. Either layout is fine if it's consistent.
 
 ## 5. Gotchas for agent workflows
 
@@ -139,11 +139,11 @@ Branch naming: use a prefix like `agent/` so agent branches are easy to filter (
 | **Deleting the folder by hand** | `rm -rf` leaves a stale entry; `git worktree list` marks it `prunable`. | `git worktree prune`. Better: always use `git worktree remove`. |
 | **Removing a dirty worktree** | `fatal: '…' contains modified or untracked files, use --force to delete it` | That's git protecting you. Commit or check the diff first; use `--force` only when you mean it. |
 | **Shared config** | `git config` in one worktree changes it for all of them. | For per-worktree settings, enable `git config extensions.worktreeConfig true` and then use `git config --worktree …`. |
-| **Agent wanders out of its directory** | An agent `cd`s to the main checkout "to see the whole repo" and edits there. | Start the agent *inside* the worktree and tell it to stay there. Instructions only ask; a policy can enforce it. Omnigent ships a `worktree_guard` policy that confines an agent's file writes to its worktree, and Module 3 covers policies. |
+| **Agent wanders out of its directory** | An agent `cd`s to the main checkout "to see the whole repo" and edits there. | Start the agent *inside* the worktree and tell it to stay there. Instructions only ask; Omnigent's `worktree_guard` policy (Module 3) confines file writes to the worktree. |
 
 ## 6. Labs
 
-Work through these in order. Every lab uses a disposable sandbox repo, so nothing you do touches real code.
+Work through these in order. Every lab uses a disposable sandbox repo.
 
 | Lab | You'll practice |
 | --- | --- |
@@ -154,7 +154,7 @@ Work through these in order. Every lab uses a disposable sandbox repo, so nothin
 
 ## 7. Helper scripts
 
-All scripts live in [`scripts/`](scripts/) and can be run from anywhere inside a repo.
+All in [`scripts/`](scripts/); run from anywhere inside a repo.
 
 | Script | What it does |
 | --- | --- |
@@ -171,4 +171,4 @@ export PATH="$PWD/worktrees/scripts:$PATH"
 
 ---
 
-**Next:** [Module 2: Omnigent, the CLI, and agents as code](../omnigent/README.md) runs each of these worktrees through Omnigent, with harnesses configured as code.
+**Next:** [Module 2: Omnigent, the CLI, and agents as code](../omnigent/README.md).

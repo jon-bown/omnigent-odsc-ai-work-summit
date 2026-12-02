@@ -2,7 +2,7 @@
 
 *Part of the ODSC AI for Work Summit workshop materials. [Back to the main README](../README.md).*
 
-Every issue now has its own branch: in the lab, three seeded branches; on a team, one per agent. Nothing has reached `main` yet, and that's the point: **agents propose, people merge.** This module closes the loop and then zooms out to how a team adopts it.
+Every issue now has its own branch (three seeded ones in the lab; one per agent on a team), and nothing has reached `main`: **agents propose, people merge.** This module closes the loop, then covers how a team adopts it.
 
 By the end you'll be able to:
 
@@ -24,9 +24,9 @@ By the end you'll be able to:
                        no tools)
 ```
 
-1. **One branch per agent.** Each agent worked in its own worktree on its own `agent/*` branch, so every change arrives as a separate, reviewable unit.
-2. **Cross-review.** A *different* model reviews each branch against its issue's acceptance criteria. If the same model reviews its own work, it tends to agree with itself. You choose the model per run (`review-branch.sh --model …`), because the reviewer's default, Sonnet, is also Module 3's implementer. The reviewer has no tools, so the code it reads can't get it to run anything. The wrapper does run each branch's **tests** on your machine, so only review branches whose code you'd run anyway.
-3. **A human merges.** The review is advice. You read it and the diff, and you decide. Policies made sure nothing reached the remote without approval; this step makes sure nothing reaches `main` without a person.
+1. **One branch per agent.** Each agent worked in its own worktree on its own `agent/*` branch, so every change is a separate, reviewable unit.
+2. **Cross-review.** A *different* model reviews each branch against its issue's acceptance criteria; a model reviewing its own work tends to agree with itself. Pick the model per run (`review-branch.sh --model …`): the reviewer's default, Sonnet, is also Module 3's implementer. The reviewer has no tools, so the code it reads can't make it run anything. The wrapper does run each branch's **tests** on your machine, so only review branches whose code you'd run anyway.
+3. **A human merges.** The review is advice; you read it and the diff, and decide. Policies kept unapproved work off the remote; this keeps it off `main`.
 4. **Clean up.** Once a branch is merged, its worktree and branch go: `wt-clean.sh --yes`.
 
 The tools:
@@ -39,27 +39,27 @@ The tools:
 
 ## 2. What the branch reviewer catches
 
-We tested it on a correct branch and on one with planted flaws:
+Tested on a correct branch and one with planted flaws:
 
 | Branch | Verdict | What it said |
 | --- | --- | --- |
 | Issue 1, correct fix | ✅ Ready to merge (31s) | quoted both acceptance criteria with the lines and tests that meet them; two optional suggestions |
 | Issue 2, sloppy fix | ⛔ Not ready (23s) | unknown codes don't raise `KeyError`; two of the three required tests are missing; an unrelated file was changed; the commit message's "fully tested" isn't true |
 
-The script exits 1 on ⛔, so it can be one check in front of a merge in a script or CI job. Don't make it the only gate: the diff and files it reviews are the branch's own content, so a crafted branch can try to steer the verdict. Treat ✅ as advice, and keep a human approval or required tests alongside it.
+The script exits 1 on ⛔, so it can gate a merge in a script or CI job. Don't make it the only gate: it reviews the branch's own content, so a crafted branch can try to steer the verdict. Keep a human approval or required tests alongside it.
 
 ## 3. The conflict two agents made
 
-Issues 1 and 2 both change `shop/cart.py` and `tests/test_cart.py`, and the agents never saw each other's work. When you merge both:
+Issues 1 and 2 both change `shop/cart.py` and `tests/test_cart.py`, and neither agent saw the other's work. Merging both:
 
 - **`shop/cart.py` merges by itself.** The changes are in different parts of the file (`add()` for Issue 1; `__init__` and `total()` for Issue 2), and git combines them.
-- **`tests/test_cart.py` conflicts.** Both branches added tests at the end of the file, at the same spot. The right resolution is to keep both.
+- **`tests/test_cart.py` conflicts.** Both branches appended tests at the end of the file. Keep both.
 
-That's the general lesson: **worktrees prevent collisions while agents work, not conflicts at merge time.** The parallel-safety checklist below is how you keep those conflicts small.
+**Worktrees prevent collisions while agents work, not conflicts at merge time.** The checklist below keeps those conflicts small.
 
 ## 4. Is this work safe to run in parallel?
 
-Before you give tasks to parallel agents, check each pair of tasks:
+Check each pair of tasks before handing them to parallel agents:
 
 | Question | Safe to parallelize | Run in sequence, or split differently |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ Two or more answers in the right-hand column: run the tasks in sequence, or have
 | **4. Checks in CI** | review and security agents on every PR (like this repo's [`repo-agents/`](../repo-agents/README.md)) | every change reviewed before merge, whoever or whatever wrote it | **deny** rules only (nobody is there to approve), and required status checks |
 | **5. Sandboxed and remote** | agents in cloud sandboxes (`omnigent sandbox create`) | no agent touches a laptop or production credentials | sandbox network rules; scoped, short-lived credentials |
 
-Move a stage at a time, and only once the guardrails for the current stage are in place. Stages 3–5 weren't exercised for this workshop.
+Move one stage at a time, once the current stage's guardrails are in place. Stages 3–5 weren't exercised for this workshop.
 
 ## 6. Questions for product and security leads
 

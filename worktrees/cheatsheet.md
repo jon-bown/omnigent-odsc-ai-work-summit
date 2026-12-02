@@ -45,7 +45,7 @@ git config --worktree core.hooksPath .hooks-agent    # applies to current worktr
 - Commits are visible across worktrees immediately, with no fetch needed.
 - **Shared:** objects, refs, config, hooks, **stash**.
 - **Not shared:** working files, index, `HEAD`, ignored files (`.env`, `node_modules/`).
-- Keep the main checkout on `main`. Do your work and run agents in the worktrees.
+- Keep the main checkout on `main`; work and run agents in worktrees.
 
 Recipes, setup tips, and troubleshooting: **[the field guide](guide.md)**.
 

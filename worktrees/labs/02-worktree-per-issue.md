@@ -5,7 +5,7 @@
 
 ## Setup
 
-Start from a fresh sandbox so everyone is in the same state:
+Start from a fresh sandbox:
 
 ```bash
 export PATH="/path/to/this-repo/worktrees/scripts:$PATH"   # if not already set
@@ -20,7 +20,7 @@ cat .env          # API_KEY=sandbox-not-a-real-key
 git status        # clean: .env is gitignored
 ```
 
-Real projects always have files like this: secrets, local config, installed dependencies. Keep it in mind for Step 3.
+Real projects have files like this: secrets, local config, installed dependencies.
 
 ## Step 2: Create a worktree per issue
 
@@ -45,7 +45,7 @@ ls -a ../shop-api-worktrees/agent-issue-1-negative-qty | grep .env   # .env is t
 git worktree remove ../scratch-plain && git branch -d scratch
 ```
 
-This is the most common "my agent's tests fail in the worktree but pass in main" problem. For your own projects, extend the bootstrap step with whatever setup the project needs:
+This is the most common "tests fail in the worktree but pass in main" problem. For your own projects, extend the bootstrap:
 
 ```bash
 WT_COPY_FILES=".env .env.local config/dev.yaml" wt-new.sh agent/issue-4
@@ -66,7 +66,7 @@ shop-api-worktrees/agent-issue-2-discounts    agent/issue-2-discounts           
 shop-api-worktrees/agent-issue-3-money        agent/issue-3-money                 +0/-0   clean
 ```
 
-Keep this open in a spare terminal during Lab 3 (`watch -n 5 wt-status.sh` if you have `watch`). It's a simple dashboard for your agents.
+Keep this open in a spare terminal during Lab 3 as a dashboard (`watch -n 5 wt-status.sh` if you have `watch`).
 
 ## Check yourself
 

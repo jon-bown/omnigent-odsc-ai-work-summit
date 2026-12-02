@@ -21,22 +21,22 @@
 
 </div>
 
-This repository holds the hands-on resources, examples, and policy configs for the ODSC **AI for Work Summit** workshop on running several coding agents in parallel, safely, on one codebase.
+Hands-on resources, examples, and policy configs for running several coding agents in parallel, safely, on one codebase.
 
 ---
 
 ## Why this workshop exists
 
-Most teams that use coding agents now use more than one: Claude Code on one team, Codex on another, maybe a home-grown tool somewhere else. Each agent keeps its own sessions, permissions, and spend tracking, so the same governance work gets repeated or, more often, skipped. Teams end up in silos, and running several agents in one working directory causes more problems than it solves.
+Most teams now use more than one coding agent: Claude Code on one team, Codex on another, a home-grown tool elsewhere. Each keeps its own sessions, permissions, and spend tracking, so governance gets repeated or skipped, and several agents in one working directory collide.
 
-The workshop covers two tools that address this:
+Two tools address this:
 
 | Tool | What it solves |
 | --- | --- |
-| **Git worktrees** | Each agent gets its own branch *and* its own working directory, so parallel runs never collide on the same files. Worktrees have been in Git since 2015 (v2.5). They became much more useful once several agents started working on one codebase at the same time, each acting like a separate chat session off the same branch. |
-| **[Omnigent](https://github.com/omnigent-ai/omnigent)** | An open-source (Apache 2.0) meta-harness from Databricks that sits above the individual coding agents and keeps policies, sessions, and review in one place across every harness. |
+| **Git worktrees** | Each agent gets its own branch *and* working directory, so parallel runs never collide on the same files. In Git since 2015 (v2.5); far more useful now that several agents work on one codebase at once. |
+| **[Omnigent](https://github.com/omnigent-ai/omnigent)** | An open-source (Apache 2.0) meta-harness from Databricks that sits above the coding agents and keeps policies, sessions, and review in one place. |
 
-> **Your coding agent, not ours.** The live demos run on Claude Code and the Claude Agent SDK because that's what the presenter uses. Nothing in the workshop depends on it: each agent names its harness on one line, and the worktrees, sessions, policies, and review around it work the same for Codex, OpenCode, Pi, or the agent your team built. [Bring your own harness](omnigent/bring-your-own-harness.md) shows the swap.
+> **Your coding agent, not ours.** The demos run on Claude Code and the Claude Agent SDK because the presenter uses them. Nothing depends on that: each agent names its harness on one line, and everything around it works the same for Codex, OpenCode, Pi, or your own agent. [Bring your own harness](omnigent/bring-your-own-harness.md) shows the swap.
 
 ## What you'll do
 
@@ -50,9 +50,9 @@ The workshop covers two tools that address this:
 5. Trigger each policy live (the dispatch cap in a fan-out demo, the others in your own lab).
 6. Cross-review and merge the resulting branches, locally (a GitHub PR version is shown too).
 
-You'll leave with a demo repository, policy examples, and a practical sense of how Omnigent fits into your development workflow.
+You'll leave with a demo repository, policy examples, and a sense of where Omnigent fits in your workflow.
 
-**Who it's for:** AI engineers, platform leads, and architects whose teams already use coding agents. Product leaders and security folks are welcome too. The workshop shows how to move fast while treating security and design as first-class concerns.
+**Who it's for:** AI engineers, platform leads, and architects whose teams already use coding agents; product and security leads too.
 
 ---
 
@@ -97,25 +97,23 @@ You'll leave with a demo repository, policy examples, and a practical sense of h
     └── scripts/               ← review-pr.sh, post-review.py, resolve-comments.sh, review-threads.py, scan-commit.sh, install-hooks.sh, security-status.sh, check-links.py
 ```
 
-[`repo-agents/`](repo-agents/README.md) is a worked example of the workshop's idea applied to the workshop itself. Contributors: run `repo-agents/scripts/install-hooks.sh` once to scan every commit, and `repo-agents/scripts/review-pr.sh <n>` to review a PR, then `repo-agents/scripts/resolve-comments.sh <n>` to address its comments.
+[`repo-agents/`](repo-agents/README.md) applies the workshop's idea to this repo. Contributors: run `repo-agents/scripts/install-hooks.sh` once to scan every commit, `repo-agents/scripts/review-pr.sh <n>` to review a PR, then `repo-agents/scripts/resolve-comments.sh <n>` to address its comments.
 
-**Presenting, or reviewing the plan?** See [`docs/`](docs/):
+**Presenting?** See [`docs/`](docs/):
 - the [workshop plan](docs/workshop-plan.md): each slide, the live labs, and the repo file behind each
 - the [facilitator guide](docs/facilitator-guide.md): run of show, demo scripts, fallbacks, rehearsal checklist
 - the [verification log](docs/verification-log.md): what was tested for Modules 3 and 4, and how
 
 ## Before the workshop
 
-You'll need:
-
-- **Git 2.38+** (`git --version`). Older versions support worktrees but lack some of the conveniences used here.
+- **Git 2.38+** (`git --version`); older versions lack some conveniences used here.
 - **Python 3** with `pytest` (the practice repo is a tiny Python project)
 - **bash** or **zsh** (macOS, Linux, or WSL on Windows)
 - **[Omnigent](https://github.com/omnigent-ai/omnigent)** 0.24+ and **`tmux`**: see [Module 2, Lab 1](omnigent/labs/01-install-and-setup.md)
-- **A coding agent you already use**, installed and signed in: Claude Code, Codex, OpenCode, Pi, or any other harness Omnigent supports (or just a model provider for a headless harness). The demos use Claude Code, plus Codex where it's installed. That's the presenter's choice, not a requirement: see [Bring your own harness](omnigent/bring-your-own-harness.md).
+- **A coding agent you already use**, installed and signed in: Claude Code, Codex, OpenCode, Pi, or any other harness Omnigent supports (or just a model provider for a headless harness). The demos use Claude Code, plus Codex where installed; see [Bring your own harness](omnigent/bring-your-own-harness.md).
 - *Optional:* a GitHub account and the [`gh` CLI](https://cli.github.com/), only for the take-home PR review (`repo-agents/scripts/review-pr.sh`). No live lab needs them.
 
-Then do the quick self-check:
+Then self-check:
 
 ```bash
 git clone https://github.com/jon-bown/omnigent-odsc-ai-work-summit.git
@@ -129,7 +127,7 @@ omnigent run omnigent/agents/hello.yaml -p "Reply with exactly: hello from omnig
 
 If the sandbox prints a worktree list, every agent shows `✓`, and the last command prints `hello from omnigent`, you're ready.
 
-> **`omnigent` or `omni`:** the install gives you both names for the same CLI, so `omni run …` works everywhere this workshop says `omnigent run …`. To start Omnigent and open its web UI, type `omni`, `omnigent`, or `omnigent start`. In a terminal all three do the same thing.
+> **`omnigent` or `omni`:** both names are the same CLI, so `omni run …` works wherever this workshop says `omnigent run …`. `omni`, `omnigent`, and `omnigent start` all start Omnigent and open its web UI.
 
 ## Start here
 
@@ -138,7 +136,7 @@ If the sandbox prints a worktree list, every agent shows `✓`, and the last com
 3. **[Module 3: Putting them together, with guardrails](guardrails/README.md)**
 4. **[Module 4: Review and next steps](review/README.md)**
 
-In the workshop itself you run one lab per module (the **live path**): Module 1 Lab 1, Module 2 Lab 3 steps 1–6, Module 3 Lab 3, and Module 4 Lab 4. Everything else is for afterwards.
+The **live path** is one lab per module: Module 1 Lab 1, Module 2 Lab 3 steps 1–6, Module 3 Lab 3, and Module 4 Lab 4. Everything else is for afterwards.
 
 ---
 

@@ -2,17 +2,7 @@
 
 *Part of the ODSC AI for Work Summit workshop materials. [Back to the main README](../README.md).*
 
-In Module 1 you gave each agent its own worktree, so they stopped colliding on files. That still leaves every agent with its own sessions, its own permissions, and its own spend tracking. This module puts all of them under **Omnigent**.
-
-By the end of this module you'll be able to:
-
-- explain what a meta-harness is and where Omnigent sits relative to Claude Code, Codex, and in-house agents
-- start Omnigent, launch harnesses through it, and find, resume, and export sessions from the CLI
-- read and write an agent YAML file, and validate it before you run it
-- run the three workshop issues through three different harnesses, each in its own worktree, all tracked in one place
-- put several agents on one problem with `omni polly` and `omni debby`, and build your own multi-agent bundle
-
-Time: about 60 minutes for the labs.
+Module 1 gave each agent its own worktree. Each agent still has its own sessions, permissions, and spend tracking. This module puts all of them under **Omnigent**. Time: about 60 minutes for the labs (listed in [§7](#7-labs)).
 
 > Tested against **Omnigent 0.24.0** on macOS. Omnigent is in alpha and moves fast. If a command's output looks different from what's shown here, `omnigent <command> --help` is the source of truth.
 
@@ -22,7 +12,7 @@ Time: about 60 minutes for the labs.
 
 A **harness** is the program that wraps a model and turns it into an agent: the loop, the tools, the permission prompts, the session history. Claude Code is a harness. So is Codex. So is the script your platform team wrote on top of an SDK.
 
-A **meta-harness** sits one level up. It doesn't replace those harnesses. It launches them and keeps the things every team would otherwise rebuild per tool in one place:
+A **meta-harness** sits one level up. It launches those harnesses and keeps what every team would otherwise rebuild per tool in one place:
 
 ```
                 ┌───────────────────────── Omnigent ──────────────────────────┐
@@ -36,19 +26,19 @@ A **meta-harness** sits one level up. It doesn't replace those harnesses. It lau
           agent-issue-1-…            agent-issue-2-…          agent-issue-3-…
 ```
 
-Each agent still runs its own way. What changes is that you look in **one** place to see what's running, what it cost, and what it's allowed to do.
+Each agent still runs its own way, but you look in **one** place to see what's running, what it cost, and what it's allowed to do.
 
 ## 2. The moving parts
 
 ### One CLI, two names
 
-The install puts **two names for the same CLI** on your `PATH`: `omnigent` and the shorter `omni`. They're interchangeable everywhere. `omni run`, `omni claude`, and `omni usage` behave exactly like their `omnigent` versions. This workshop spells out `omnigent` so it's easy to search for, but type whichever you like.
+The install puts `omnigent` and the shorter `omni` on your `PATH`. They're the same CLI, interchangeable everywhere. This workshop spells out `omnigent` so it's easy to search for.
 
 > Commands are lowercase: `omnigent`, not `Omnigent`. macOS may accept the capitalized form because its filesystem ignores case, but Linux and CI won't.
 
 ### Three ways to start it
 
-All three of these do the same thing in a terminal: start the local server and host daemon in the background, then open the web UI.
+In a terminal, each of these starts the local server and host daemon in the background, then opens the web UI:
 
 ```bash
 omni              # shortest
@@ -56,13 +46,13 @@ omnigent          # same thing
 omnigent start    # the explicit form; use this one in scripts
 ```
 
-`omni start` works too. Bare `omni`/`omnigent` only means "start" when you're typing in a terminal. From a script or CI job (no terminal), it prints help instead, so scripts should always say `omnigent start`. To start *and* open an agent session in one step, name the agent: `omnigent run agent.yaml`, or the shorthand `omni agent.yaml`.
+`omni start` works too. From a script or CI job (no terminal), bare `omni`/`omnigent` prints help instead, so scripts should say `omnigent start`. To start *and* open an agent session in one step: `omnigent run agent.yaml`, or `omni agent.yaml`.
 
 > The upstream README describes bare `omnigent` as opening a chat session. In 0.24.0 it starts Omnigent in the background instead. We checked the CLI source.
 
 ### What's running
 
-Starting Omnigent brings up three things on your machine. You rarely manage them directly, but knowing they exist makes errors readable.
+Starting Omnigent brings up three things. You rarely manage them directly, but knowing them makes errors readable.
 
 | Piece | What it does | How you see it |
 | --- | --- | --- |
@@ -72,11 +62,11 @@ Starting Omnigent brings up three things on your machine. You rarely manage them
 
 `omnigent stop` shuts everything down. Most commands (`run`, `claude`, `codex`, …) start whatever isn't running yet, so you rarely need `start` before them.
 
-Because the server owns the state, a session started in your terminal shows up in the web UI right away, and anyone you share it with sees the same thing. That's what makes "review in one place" possible.
+Because the server owns the state, a session started in your terminal shows up in the web UI right away, and anyone you share it with sees the same thing.
 
 ## 3. Two kinds of harnesses
 
-Every harness ID falls into one of two families. The difference matters for setup and for how approvals work.
+Every harness ID falls into one of two families, which differ in setup and approvals.
 
 | | **Native** (`claude-native`, `codex-native`, `opencode-native`, …) | **SDK / headless** (`claude-sdk`, `codex`, `pi`, `openai-agents`, …) |
 | --- | --- | --- |
@@ -85,9 +75,9 @@ Every harness ID falls into one of two families. The difference matters for setu
 | Feels like | Using Claude Code or Codex as usual, but tracked | A custom agent defined by your YAML |
 | Approval prompts | The vendor's own, in its TUI (mirrored to the web UI where the harness supports it) | Omnigent's |
 
-Any of these can run the workshop. The demos use Claude Code (native) and the Claude Agent SDK (headless) because that's what the presenter uses; see [Bring your own harness](bring-your-own-harness.md) to use yours.
+Any of these can run the workshop. The demos use Claude Code (native) and the Claude Agent SDK (headless) because the presenter does; to use yours, see [Bring your own harness](bring-your-own-harness.md).
 
-The launcher shortcuts map onto these: `omnigent claude` is `claude-native`, `omnigent codex` is `codex-native`. In an agent file you name the harness explicitly. Run `omnigent --help` for the full list of launchers, and see the [harness table in the upstream spec](https://github.com/omnigent-ai/omnigent/blob/main/docs/AGENT_YAML_SPEC.md#executor) for every ID.
+`omnigent claude` launches `claude-native` and `omnigent codex` launches `codex-native`; an agent file names the harness explicitly. Launchers: `omnigent --help`. Every ID: the [harness table in the upstream spec](https://github.com/omnigent-ai/omnigent/blob/main/docs/AGENT_YAML_SPEC.md#executor).
 
 ## 4. Agents as code
 
@@ -110,7 +100,7 @@ os_env:                               # where it runs and what it can touch
 # policies:                           # what it may do: Module 3
 ```
 
-Run it with `omnigent run path/to/agent.yaml`, or the shorthand `omni path/to/agent.yaml`. Add `-p "…"` to send a first message, and in a non-interactive shell it runs that one turn and exits.
+Run it with `omnigent run path/to/agent.yaml` (or `omni path/to/agent.yaml`). Add `-p "…"` to send a first message; in a non-interactive shell it runs that one turn and exits.
 
 The workshop's three agents live in [`agents/`](agents/). They share one instructions file, [`issue-fixer.md`](agents/issue-fixer.md), and differ **only** in their `executor` block:
 
@@ -121,13 +111,13 @@ The workshop's three agents live in [`agents/`](agents/). They share one instruc
 | [`homegrown.yaml`](agents/homegrown.yaml) | `claude-sdk` | the in-house tool | 3: money formatting |
 | [`hello.yaml`](agents/hello.yaml) | `claude-sdk` | — (smoke test) | — |
 
-These are the **demo's** harnesses: the presenter's choice, and one example of mixing several. Use yours instead, or run all three issues on the one harness you have. [Bring your own harness](bring-your-own-harness.md) covers what to change alongside the harness line (the model, the reasoning effort, and what the harness needs installed).
+These are the **demo's** harnesses. Use yours instead, or run all three issues on one harness. [Bring your own harness](bring-your-own-harness.md) covers what changes with the harness line (model, reasoning effort, what must be installed).
 
-Changing harnesses, models, or rules is now a diff in a pull request, not a setting someone changed on their laptop.
+Changing harnesses, models, or rules is now a diff in a pull request, not a setting on someone's laptop.
 
 ### Common parameters
 
-The settings you'll reach for most, beyond `harness`, in a single-file agent:
+The settings you'll use most, beyond `harness`, in a single-file agent:
 
 ```yaml
 executor:
@@ -165,7 +155,7 @@ executor:
     harness: claude-sdk            # in a bundle the harness goes under executor.config
 ```
 
-You can also override per run or per session without editing the file:
+Override per run or per session without editing the file:
 
 | Change | Per run | Mid-session (SDK harnesses, Omnigent REPL) |
 | --- | --- | --- |
@@ -184,19 +174,17 @@ Each harness accepts different effort values. Claude takes `low`–`max`, Codex 
 
 ### Two file formats
 
-You'll see two shapes of agent config in the wild:
+- **Single file** (`agent.yaml`, above): what the upstream README teaches and the three workshop agents use. Simple to read and diff.
+- **Directory bundle**: a folder with `config.yaml` (starting `spec_version: 1`), an `AGENTS.md` picked up as the instructions automatically, and optional `skills/` and sub-`agents/` folders. Omnigent's `polly` and `debby` use this format; install one for your team with `omnigent agent add`.
 
-- **Single file** (`agent.yaml`, above): what the upstream README teaches, and what the three workshop agents use. Simple to read and diff.
-- **Directory bundle**: a folder with `config.yaml` (it starts with `spec_version: 1`), an `AGENTS.md` that's picked up as the instructions automatically, and optional `skills/` and sub-`agents/` folders. Omnigent's bundled `polly` and `debby` use this format, and you can install a bundle for your team with `omnigent agent add`.
-
-**They don't honor the same settings.** In 0.24.0 a single file silently ignores `reasoning_effort`, `context_window`, `params`, and `async`. We confirmed this on 0.23.0 by running the same agent both ways and reading back what each session recorded, and on 0.24.0 with Omnigent's loader. **Need reasoning effort? Use a bundle.** The [format table](agent-parameters.md#pick-a-format-first-the-one-surprise) has the details.
+**They don't honor the same settings.** In 0.24.0 a single file silently ignores `reasoning_effort`, `context_window`, `params`, and `async` (confirmed on 0.23.0 by running the same agent both ways and reading back each session, and on 0.24.0 with Omnigent's loader). **Need reasoning effort? Use a bundle.** Details: the [format table](agent-parameters.md#pick-a-format-first-the-one-surprise).
 
 ### Things the loader won't tell you
 
-These came out of testing the workshop configs. Keep them in mind when you write your own.
+From testing the workshop configs:
 
 1. **Unknown keys are silently ignored.** `modle: gpt-5` loads without error and does nothing. A misspelled harness *is* caught, with a list of valid IDs.
-2. **Single files silently drop several documented settings**: `reasoning_effort`, `context_window`, `params`, `async`, and a sub-agent's `reasoning_effort`. Use a bundle for those.
+2. **Single files silently drop documented settings** (above), including a sub-agent's `reasoning_effort`.
 3. **Some settings that look like run limits aren't**: `timeout`, `max_iterations`, `permission_mode`, `yolo` are dropped in single files. Limits belong in **policies** (Module 3).
 4. **A harness may reject an effort value that loads fine.** `reasoning_effort: max` loads on `codex`, but `codex` only goes up to `xhigh`.
 5. **`${VAR}` isn't expanded in sandbox paths**, and `write_paths` must be relative paths inside the workspace (no absolute paths, `~`, or `..`).
@@ -213,14 +201,14 @@ $ omnigent/scripts/check-agent.sh omnigent/agents/*.yaml omnigent/agents/example
 
 ## 5. Why `sandbox: none`?
 
-Omnigent can wrap an agent in an OS sandbox (`darwin_seatbelt` on macOS, `bubblewrap` on Linux) that limits writes to `write_paths`. It's natural to want "this agent can only write inside its worktree." Two things get in the way today:
+Omnigent can wrap an agent in an OS sandbox (`darwin_seatbelt` on macOS, `bubblewrap` on Linux) that limits writes to `write_paths`. "Only write inside its worktree" is the natural goal. Two things get in the way today:
 
 - **A worktree's git data lives outside the worktree.** Its index and new objects are written under the *main* checkout's `.git/` (`shop-api/.git/worktrees/<name>/`). `write_paths` can't point there, since it only accepts paths inside the workspace. So a sandboxed agent can edit files but can't `git add` or `git commit`.
 - **The sandbox hides `.git` too.** Hidden files in the workspace are blocked unless the sandbox lists them in `cwd_allow_hidden`, so by default git can't even open the repository: `fatal: not a git repository`. With `cwd_allow_hidden: [".git"]`, a sandboxed agent committed in an ordinary checkout. In a worktree it still failed (`fatal: not a git repository: (null)`) for the reason above. On our Mac, Xcode's `/usr/bin/git` couldn't start inside the sandbox at all, because the sandbox blocks Xcode's own files.
 
 > Sandboxed `claude-sdk` does start on macOS in 0.24.0. In 0.23.0 it failed with `EPERM … open '/tmp/claude-<uid>'`. 0.24.0 also refuses, at startup, any sandbox policy a harness can't enforce, and `sandbox: type: none` opts out. If an existing uv install has trouble starting sandboxed agents after the upgrade, the release notes suggest `uv tool upgrade --reinstall --link-mode copy omnigent`.
 
-So the workshop agents use `sandbox: type: none`, the same choice Omnigent's own `polly` makes for its coding sub-agents that work in worktrees. The layers that do the work here are:
+So the workshop agents use `sandbox: type: none`, as Omnigent's own `polly` does for its coding sub-agents in worktrees. The layers that do the work instead:
 
 | Layer | Stops | Module |
 | --- | --- | --- |
@@ -228,11 +216,11 @@ So the workshop agents use `sandbox: type: none`, the same choice Omnigent's own
 | Instructions (`issue-fixer.md`) | an agent *meaning* to wander, stash, or push | 2 |
 | Omnigent policies | an agent *actually* overspending, running too many at once, or pushing unreviewed | 3 |
 
-The middle row is the weakest, and you'll see why in Lab 4. In our test run the agent was told to start its commit message with `Issue 3:` and didn't. Instructions are a request. Policies are enforced.
+The middle row is the weakest: in our Lab 4 test run the agent was told to start its commit message with `Issue 3:` and didn't. Instructions are a request. Policies are enforced.
 
 ## 6. Many agents on one problem: polly and debby
 
-Everything so far puts one agent on each problem. Omnigent also ships two agents that put **several agents on one problem**, and both are a single command away:
+Omnigent also ships two agents that put **several agents on one problem**:
 
 ```bash
 omni polly        # a coding tech lead: plans, delegates to coding agents in worktrees, routes cross-vendor review
@@ -243,7 +231,7 @@ Both take every `run` option: `omni polly -p "…"` for a headless run, `--model
 
 ### 🐙 polly: the workshop, automated
 
-Polly does what Modules 1 and 2 have you do by hand, and **writes no code herself**:
+Polly automates Modules 1 and 2 and **writes no code herself**:
 
 1. **Checks the roster.** On her first turn she asks the host which of her seven workers can actually boot (`claude_code`, `codex`, `opencode`, `cursor`, `hermes`, `agy`, `pi`) and says which are missing and why.
 2. **Plans** the goal into independent tasks.
@@ -253,27 +241,27 @@ Polly does what Modules 1 and 2 have you do by hand, and **writes no code hersel
 6. **Routes each diff to a reviewer from a different vendor**, so Codex reviews Claude Code's work and the other way round.
 7. Her instructions have each implementer open its own PR when the repo has a remote. **You merge**; polly never does. (We've only run her on the remote-less sandbox, where she commits to local branches instead. See Lab 5.)
 
-We ran `omni polly` on the sandbox with "fix issues 1 and 3 in parallel" on a machine where only Claude was installed. In about two minutes she created both worktrees and branches, had two Claude Code workers fix the issues in parallel, re-ran each branch's tests (5 and 24 passing), and left `main` untouched. The session cost **$0.86**. She also said plainly that **neither diff was cross-vendor reviewed**, because no second vendor could boot. Cross-vendor review needs at least two vendors installed and signed in.
+We ran `omni polly` on the sandbox with "fix issues 1 and 3 in parallel" on a Claude-only machine. In about two minutes she created both worktrees and branches, had two Claude Code workers fix the issues in parallel, re-ran each branch's tests (5 and 24 passing), and left `main` untouched, for **$0.86**. She said plainly that **neither diff was cross-vendor reviewed**: that needs at least two vendors installed and signed in.
 
-Three things to know before you point polly at a real repository:
+Before you point polly at a real repository:
 
 | | What polly does | Why it matters |
 | --- | --- | --- |
 | **Worktree location** | Inside the repo, in `.worktrees/`, hidden through `.git/info/exclude` | Different from Module 1's sibling layout. `.git/info/exclude` applies to your clone only, so other tools and other clones still see the folders. |
-| **Pushes** | Her bundled `blast_radius` guardrail has `gate_pushes: false`. Force-push, `rm -rf /`, and hard-resets to a remote are **denied**, but plain `git push` and `gh pr merge` are **not gated**. | With a remote configured, nothing in her guardrails stops her workers from pushing branches or opening PRs without asking. (This comes from her config, not from a live run with a remote.) Turning on her push gate isn't a fix yet: ask policies stop her native workers instead of waiting (Module 3 §6). |
+| **Pushes** | Her bundled `blast_radius` guardrail has `gate_pushes: false`. Force-push, `rm -rf /`, and hard-resets to a remote are **denied**, but plain `git push` and `gh pr merge` are **not gated**. | With a remote, nothing in her guardrails stops her workers from pushing or opening PRs without asking. (From her config, not a live run with a remote.) Turning on her push gate isn't a fix yet: see [current limits](../guardrails/README.md#6-current-limits-read-before-you-promise-anything). |
 | **Fan-out** | `spawn_bounds` caps her at 6 dispatches per turn | A built-in concurrency limit: work goes out in waves, not as an unbounded fleet. |
 
-These guardrails live in her config, so you can change them. [`scripts/copy-bundled-agent.sh`](scripts/copy-bundled-agent.sh) copies polly out of your installed Omnigent so you can, for example, require approval before every push. Lab 5 walks through it.
+These guardrails live in her config. [`scripts/copy-bundled-agent.sh`](scripts/copy-bundled-agent.sh) copies polly out of your installed Omnigent so you can change them, for example to require approval before every push (Lab 5).
 
 ### 🟠🔵 debby: two answers, side by side
 
-Debby sends **every** question to two sub-agents in parallel, Claude (`claude-sdk`) and GPT (`codex`), then lays the answers out with a "where they agree and differ" section. Type `/debate` and the two critique each other for a round (or as many as you ask for) before she writes a synthesis.
+Debby sends **every** question to Claude (`claude-sdk`) and GPT (`codex`) in parallel, then shows both answers and "where they agree and differ". `/debate` has the two critique each other for a round (or as many as you ask) before she synthesizes.
 
-She needs **both** a Claude and an OpenAI provider. Without the second one she still answers, reports `the codex harness isn't installed or configured on this host`, and gives you Claude's half.
+She needs **both** a Claude and an OpenAI provider. Without the second she reports `the codex harness isn't installed or configured on this host` and gives you Claude's half.
 
 ### Build your own
 
-Both are ordinary [bundles](agent-parameters.md#pick-a-format-first-the-one-surprise): a lead agent whose `tools.agents` lists sub-agent folders, each with its own harness, model, and effort. [`agents/examples/second-opinion/`](agents/examples/second-opinion/) is a small debby-style bundle that works with **one vendor**. It sends each question to `careful` (Sonnet, high effort) and `quick` (Haiku, low effort) and compares the answers. In our run on the sandbox, both read the code before answering, and the session cost $0.11.
+Both are ordinary [bundles](agent-parameters.md#pick-a-format-first-the-one-surprise): a lead agent whose `tools.agents` lists sub-agent folders, each with its own harness, model, and effort. [`agents/examples/second-opinion/`](agents/examples/second-opinion/) is a small debby-style bundle for **one vendor**: it sends each question to `careful` (Sonnet, high effort) and `quick` (Haiku, low effort) and compares. In our sandbox run both read the code before answering; the session cost $0.11.
 
 | Pattern | Bundled agent | Workshop example | Use it for |
 | --- | --- | --- | --- |
@@ -292,7 +280,8 @@ Both are ordinary [bundles](agent-parameters.md#pick-a-format-first-the-one-surp
 | [Lab 4: One agent per issue](labs/04-agent-per-issue.md) | Running the three workshop agents in their worktrees and reviewing them in one place |
 | [Lab 5: Many agents, one problem](labs/05-multi-agent.md) | Running polly and debby, building a side-by-side agent, and copying polly to gate pushes |
 
-The one-page reference is in the **[cheatsheet](cheatsheet.md)**. Every command and flag in the CLI, grouped by task, is in the **[command guide](command-guide.md)**.
+One-page reference: **[cheatsheet](cheatsheet.md)**. Every command and flag, by task: **[command guide](command-guide.md)**.
+
 
 ---
 
