@@ -1,0 +1,48 @@
+# Example: an agent built to run unattended, from an automation.
+# Format: directory bundle (spec_version: 1), because the guardrails below are
+# only verified in this format (see guardrails/README.md).
+#
+# It reads the repo and reports. It never edits, commits, or pushes.
+#
+# Install it so the Automations page can pick it, then schedule it there:
+#   omnigent agent add omnigent/agents/examples/scheduled-digest
+# Walkthrough: omnigent/labs/06-web-ui-tour.md, section 5.
+#
+# Spend cap: a hard stop only, no ask thresholds. An unattended run has nobody
+# to answer an approval, so an `ask` would just stall or fail the run. The cap
+# is per session; give the automation "a new session each run" and it's per run.
+# The budget is checked when a message arrives and between tool calls, so a run
+# stops at the next check after crossing it, not at the exact cent.
+
+spec_version: 1
+name: scheduled-digest
+description: Reads the repo's open issues and recent commits and writes a short digest. Never changes anything.
+
+executor:
+  type: omnigent
+  model: claude-sonnet-5-5   # tested ID; if your provider lacks it, use any model `omnigent setup` offered
+  reasoning_effort: low
+  config:
+    # Demo choice, not a requirement: any headless harness works (see omnigent/bring-your-own-harness.md).
+    harness: claude-sdk
+
+os_env:
+  type: caller_process
+  cwd: .                     # the automation's working directory
+  sandbox:
+    type: none               # see omnigent/README.md §5. It runs git log, so it needs the repo's .git.
+
+guardrails:
+  policies:
+    budget:
+      type: function
+      function:
+        path: omnigent.policies.builtins.cost.cost_budget
+        arguments:
+          max_cost_usd: 0.25   # hard stop per session; no ask_thresholds_usd for unattended runs
+    tool_cap:
+      type: function
+      function:
+        path: omnigent.policies.builtins.safety.max_tool_calls_per_session
+        arguments:
+          limit: 20

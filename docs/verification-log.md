@@ -128,3 +128,23 @@ The same Mac, Claude only. We compared the 0.23.0 and 0.24.0 packages, diffed ev
 | Approvals don't work headless | ✅ still true, details changed | the gated push was answered within a second (not after ~30s), the harness failed the turn (`claude-sdk ResultMessage is_error=True`), and the CLI exited after 35s without printing a reply. `origin` unchanged |
 | On native Claude Code workers, an ASK stops the worker | ⚠️ changed, still not usable | polly copy with `ask_thresholds_usd: [0.05]`: both workers' `Bash` calls raised `budget: Session cost $0.13 … Continue?` cards **in polly's terminal**, with no hook error and no interrupt. After approving with `a` + Enter, the issue-002 worker finished as *cancelled*, neither worktree had any change, and polly said she could no longer run tools |
 
+
+## Web UI tour (Omnigent 0.24.0, 2026-12-02)
+
+For [Module 2 Lab 6](../omnigent/labs/06-web-ui-tour.md). The same Mac, Claude Code and `claude-sdk`, in a throwaway sandbox. Cost: about **$1.05** (two seed runs, one on Opus and one on Sonnet, plus one automation run and one Haiku chat to import).
+
+| Claim | Result | Evidence |
+| --- | --- | --- |
+| `seed-web-tour.sh` starts four sessions, each in its own worktree | ✅ | every session's first reply named its own branch (`tour/t2/issue-1`, …, `tour/t2/review`); no files changed |
+| Seeding cost | ✅ measured | Opus (Claude Code default): $0.15–0.18 per session, $0.66 total. `--model claude-sonnet-5-5`: $0.075–0.085 per session, $0.32 total |
+| `--clean <tag>` removes the run's worktrees and branches | ✅ | `git worktree list` back to `main` only; bad tags and a missing sandbox exit 1 |
+| Session grid exists, up to four chats | ✅ UI text | `/v1/info` `grid_sessions_display_ui: true`; app text "Drag sessions into a conversation to see up to four live chats at once." Dragging into the grid was **not** rehearsed |
+| Clone onto another harness | ✅ dialog | header menu **Fork** opens **Clone session**: host, agent (every harness and installed agent), model, effort, permissions, and under Advanced settings a working directory and **Git worktree** branch. Default reuses the original's working directory, with a warning when another agent is in it |
+| A cloned session remembers the conversation on another vendor's harness | ⚠️ not verified | the API docs for `POST /v1/sessions/{id}/fork` promise history only for "a same-family native target" |
+| Clone dialog's working-directory guess | ⚠️ | with worktrees in a non-standard folder (`shop-api-web-tour-worktrees/`) it proposed a directory that doesn't exist (`…/shop-api-web-tour`) and refused to start. The seed script now uses the usual `shop-api-worktrees/` |
+| Usage page | ⚠️ off by default | `/v1/info` `usage_page: false`; `/usage` is "Page not found". Omnigent's docs list `usage_page` as a release feature (`OMNIGENT_FEATURES`); not tried. `omnigent usage` and `/v1/usage` give per-session cost and per-model splits |
+| `omnigent import --harness claude --session <id>` | ✅ | `Imported 2 item(s) into …/c/<id>`; a second import: `409 … already exists` (needs `--force`) |
+| An automation runs an installed bundle on a connected host | ✅ via API | `POST /v1/scheduled-tasks` (agent `scheduled-digest`, `session_mode: new`, `max_cost_usd: 0.25`, sandbox workspace), then `POST …/run`: run `succeeded` in ~10s, $0.048, correct digest, `git status` clean. Task deleted afterwards. The web UI form was not used |
+| Unattended runs are told nobody is watching | ✅ | the run's first message had an `<omnigent-automation-context>` note: "no one is watching this run … Don't ask questions, wait for confirmation or stop to request permission" |
+| A run is stopped by `max_cost_usd` (task) or `cost_budget` (agent) | ❓ untested | the run cost far less than either cap |
+| Event triggers (GitHub, Jira, Slack, Linear, PagerDuty) | ❓ untested | docs: a trigger template saves an hourly automation that polls the source; this server reports `automation_trigger_poll_minutes: 10` |
